@@ -1,0 +1,21 @@
+export type AppErrorCode =
+  | "INVALID_INPUT"
+  | "INVALID_TABLE"
+  | "EMPTY_ORDER"
+  | "TOO_MANY_OPEN_ORDERS"
+  | "NOT_FOUND"
+  | "INVALID_TRANSITION"
+  | "NOT_RATEABLE"
+  | "ALREADY_RATED"
+  | "CATEGORY_NOT_EMPTY";
+
+/** Beklenen hatalar. Kullanıcıya gösterilecek metni ekran, koda bakarak seçer. */
+export class AppError extends Error {
+  readonly code: AppErrorCode;
+
+  constructor(code: AppErrorCode, detail?: string) {
+    super(detail ? `${code}: ${detail}` : code);
+    this.name = "AppError";
+    this.code = code;
+  }
+}

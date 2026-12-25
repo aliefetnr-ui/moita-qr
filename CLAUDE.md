@@ -1,0 +1,224 @@
+# Moita Coffee — QR menü ve sipariş sistemi
+
+Bu dosya projenin tek kaynak brifidir. Kod yazmadan önce baştan sona oku. Burada yazan bir kararı değiştirmen gerekirse önce kullanıcıya sor.
+
+## İşletme
+
+- **Moita Coffee**, Liman Mahallesi, Konyaaltı, Antalya. Instagram: @moita.coffee
+- Kafe henüz açılmadı ("çok yakında"). Gerçek menü ve fiyatlar yok; örnek menüyle başlıyoruz (aşağıda).
+- Logo: siyah-beyaz. Serif "Moita" yazısının üstünde küçük bir fincan çizimi, altında el yazısıyla "coffee". Logo dosyası henüz yok, metinle "wordmark" olarak taklit et (serif "Moita" + altında sağa yaslı italik "coffee").
+- Instagram biyografisi Türkçe, İngilizce ve Rusça yazılmış. Bölgede çok sayıda Rusça konuşan müşteri var.
+
+## Ne yapıyoruz
+
+Masalara yapıştırılan QR kodlar telefonla okutulunca müşteri şunları yapar:
+1. Menüyü görür (TR / EN / RU), sepete ekler, not yazar, siparişi gönderir.
+2. Siparişinin durumunu canlı izler: Alındı → Hazırlanıyor → Hazır → Masanda.
+3. Sipariş hazır olunca ya da masaya gelince içecekleri (ürün başına 1–5 yıldız) ve kafeyi (1–5 yıldız + isteğe bağlı yorum) değerlendirir.
+
+Baristalar telefon veya kasadaki tablette:
+1. Yeni siparişi sesli uyarıyla görür.
+2. Durumunu ilerletir: Hazırlamaya başla → Hazır → Servis edildi (ya da İptal).
+
+Yönetici:
+1. Menüyü düzenler (kategori, ürün, 3 dilde ad/açıklama, fiyat, "şu an yok" anahtarı).
+2. Masa sayısını ayarlar ve masaların QR kodlarını A4'e yazdırır.
+3. Değerlendirmeleri ve ortalamaları görür.
+
+## Kesinleşmiş kararlar (kullanıcı onayladı)
+
+| Konu | Karar |
+|---|---|
+| Ödeme | Online ödeme YOK. Ödeme kasada ya da masada alınır; müşteri ekranında bu yazılır. |
+| Altyapı | Next.js (App Router) + Supabase (Postgres) + Vercel |
+| Barista ekranı | Sesli uyarı + durum güncelleme. Yazıcı ve "garson çağır" yok. |
+| Diller | Türkçe (varsayılan), İngilizce, Rusça |
+| Masa sayısı | 40 (sonra yönetim panelinden değişecek) |
+| Menü | Örnek menüyle başla; yönetici sonra düzenler |
+
+## Teknik yapı
+
+- **Next.js 16, React 19, TypeScript (strict), Tailwind CSS v4.** Sürümleri `--save-exact` ile sabitle, `package-lock.json` commit edilsin.
+  - Not: npm'deki son TypeScript 7.x (native). Next'in tip kontrolüyle sorun çıkarırsa `typescript@6` kullan.
+- **Supabase**: `@supabase/supabase-js`, sadece sunucu tarafında.
+- **QR**: `qrcode` paketi, sunucuda SVG üret.
+- **Fontlar Kiril alfabesini desteklemeli** (Rusça menü). Öneri: başlıklar için **Cormorant Garamond** (logodaki serif hissi), metin için **Manrope**. `@fontsource` paketleriyle ya da `next/font` ile `cyrillic` + `latin-ext` alt kümeleriyle yükle.
+
+### Güvenlik modeli (önemli)
+
+- Tarayıcı veritabanına **hiç doğrudan bağlanmaz**. Bütün okuma ve yazma Next.js sunucusunda (Server Actions / route handler) Supabase **secret key** (`sb_secret_...` ya da eski service_role) ile yapılır. Bu anahtar `NEXT_PUBLIC_` ile **asla** başlamaz, `import "server-only"` ile korunur.
+- Bütün tablolarda RLS açık, politika yok. `anon` ve `authenticated` rollerinden tüm yetkiler `revoke` edilir. `service_role`'e tablolar ve RPC fonksiyonları için **açık `grant`** verilir. (Supabase'de "Automatically expose new tables" kapalıysa service_role da açık grant ister.)
+- Fiyat ve toplam **her zaman sunucuda, veritabanındaki fiyattan** hesaplanır. İstemciden gelen fiyat kullanılmaz.
+- Her masanın tahmin edilemeyen rastgele bir `token`'ı vardır (16 hex karakter). QR adresi `/t/{token}`; masa numarası adreste görünmez. Yönetici bir masanın token'ını yenileyebilir (eski QR çalışmaz olur).
+- Sipariş adresi `/t/{token}/o/{orderId}` (orderId = uuid). Sunucu siparişin o masaya ait olduğunu kontrol eder.
+- Kötüye kullanım sınırları: masa başına en fazla 5 açık sipariş (new + preparing), satır başına en fazla 20 adet, siparişte en fazla 30 satır, not en fazla 300, yorum en fazla 1000 karakter.
+- **Personel girişi**: Supabase Auth yerine iki şifre kullan: `STAFF_PASSCODE` (barista) ve `ADMIN_PASSCODE` (yönetici). Girişte `SESSION_SECRET` ile HMAC imzalı, `httpOnly`, `sameSite=lax`, üretimde `secure` bir çerez (16 saat) ver. Şifre karşılaştırmasında `timingSafeEqual` kullan. IP başına 10 dakikada 8 hatalı deneme sınırı koy ve her hatada kısa bir gecikme ekle. Yönetici şifresi barista ekranını da açar.
+- Her Server Action kendi içinde yetki kontrolü yapar (sayfa korunuyor diye action'ı korumasız bırakma).
+
+### Demo modu
+
+`SUPABASE_URL` / `SUPABASE_SECRET_KEY` boşsa uygulama **bellek içi demo deposuyla** çalışsın. Böylece kullanıcı Supabase kurmadan `npm run dev` ile her şeyi deneyebilir.
+- Veri erişimini tek bir `Store` arayüzünün arkasına koy; iki uygulaması olsun: `memory` ve `supabase`.
+- Demo'da masa token'ları sabit olsun (`demo-masa-1` … `demo-masa-40`). Ana sayfa (`/`) demo modunda masa bağlantılarını listelesin.
+- Demo'da şifreler env boşsa barista `1111`, yönetici `9999` olsun ve giriş ekranında bu yazsın. Gerçek modda env zorunlu; yoksa giriş "ayarlanmamış" hatası versin.
+- Bellek deposunu `globalThis` üzerinde tut (dev sunucusundaki hot reload'da kaybolmasın).
+
+### Canlı güncelleme
+
+- Barista paneli **3 saniyede bir** sunucudan aktif siparişleri çeker (polling). Neden: tarayıcı DB'ye bağlanmadığı için Supabase Realtime'ı anon role açmak gerekirdi. 40 masa ve tek barista cihazı için polling hem basit hem yeterli.
+- Müşteri sipariş sayfası **5 saniyede bir** durumu çeker; sekme görünür değilken çekmez. Sipariş iptal olunca ya da servis edilip değerlendirilince durur.
+
+## Veri modeli (Supabase / Postgres)
+
+Şemayı `supabase/migrations/` altında SQL dosyası olarak yaz (kullanıcı Supabase SQL Editor'de çalıştıracak). Kimlikler `bigint generated always as identity`, siparişler `uuid`. Para birimi **kuruş, integer** (`price_kurus`). Yabancı anahtarlara index koy.
+
+- `categories`: slug (benzersiz), name_tr / name_en / name_ru, sort
+- `products`: category_id (silmede restrict), name_tr/en/ru, desc_tr/en/ru, price_kurus (>= 0), is_available, sort
+- `cafe_tables`: number (benzersiz), token (benzersiz, rastgele varsayılan), is_active
+- `orders`: id uuid, order_no (artan, müşteriye "#42" diye gösterilir), table_id, status (`new | preparing | ready | served | cancelled`), note, total_kurus, lang, created_at, updated_at (trigger ile)
+- `order_items`: order_id (cascade), product_id (silmede set null), name_snapshot (Türkçe ad, barista Türkçe görür), unit_price_kurus, qty (1–20)
+- `ratings`: order_id (benzersiz, sipariş başına bir değerlendirme), table_id, cafe_score (1–5), comment
+- `product_ratings`: rating_id, product_id, score (1–5); (rating_id, product_id) benzersiz
+
+RPC fonksiyonları (`security invoker`, `set search_path = ''`, sadece service_role çalıştırabilir):
+- `place_order(p_token, p_items jsonb, p_note, p_lang)`: masayı token'dan bul, açık sipariş sınırını kontrol et, siparişi ve satırları tek işlemde oluştur. Fiyat ve ad `products`'tan alınır, sadece `is_available` ürünler. Hiç satır kalmazsa `EMPTY_ORDER` hatası.
+- `product_rating_summary()`: ürün başına ortalama puan ve sayı.
+
+Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
+
+## Sayfalar
+
+| Adres | Kim | İçerik |
+|---|---|---|
+| `/t/[token]` | Müşteri | Menü, sepet, sipariş gönderme |
+| `/t/[token]/o/[orderId]` | Müşteri | Sipariş bileti, durum, değerlendirme |
+| `/barista` | Barista | Şifre girişi → canlı sipariş panosu |
+| `/admin` | Yönetici | Sekmeler: Menü, Masalar, Değerlendirmeler |
+| `/admin/qr` | Yönetici | 40 masanın QR kartları, A4'e yazdırmaya hazır |
+| `/` | Herkes | Kısa karşılama + personel bağlantıları (demo'da masa linkleri) |
+
+### Müşteri menüsü (`/t/[token]`) — önce mobil (375px)
+- Üstte: Moita wordmark, sağda dil seçici (TR EN RU) ve "Masa 12".
+- Kaydırdıkça aktif kategoriyi gösteren, yatay kayan yapışkan kategori sekmeleri.
+- Ürün satırı: ad (serif), sağda fiyat, altında kısa açıklama, sağda yuvarlak "+" düğmesi. Sepete girince "− 2 +" sayacına dönüşür. Stokta olmayan ürün üstü çizili ve "Şu an yok" yazılı, eklenemez. En az 3 puanı olan ürünlerde "★ 4.6 (12)".
+- Sepet doluyken altta sabit siyah çubuk: "Sepeti gör · 3 ürün   ₺545".
+- Sepet alt panel (bottom sheet): satırlar + sayaç, not alanı ("yulaf sütü, şekersiz" gibi), toplam, "Siparişi gönder", altında "Ödeme kasada ya da masada alınır." Esc ve arka plana dokunma kapatır, açılınca odak panele gider.
+- Sepet ve son siparişler `localStorage`'da masa token'ına göre tutulur (try/catch ile; gizli modda hata vermesin). Daha önce sipariş verildiyse üstte "Siparişlerim · #42" bağlantısı.
+- Dil seçimi `moita_lang` çerezine yazılır; ilk girişte `Accept-Language`'den tahmin edilir. Çeviri eksikse Türkçeye düşülür. `<html lang>` güncellenir.
+- Geçersiz token: "Bu QR kod geçerli değil…" mesajı (3 dilde).
+
+### Sipariş bileti (`/t/[token]/o/[orderId]`)
+- Tasarımın akılda kalan tek öğesi bu: siparişi **sinema bileti** gibi göster. Yanlarda yarım daire delikler, ortada kesik çizgi (yırtma yeri). Üst kısımda wordmark ve büyük serif masa numarası; alt kısımda sipariş no, saat, ürünler, not, toplam.
+- Altında durum cümlesi ("Baristalar siparişini hazırlıyor.") ve 4 adımlı ilerleme çubuğu. "Hazır" adımı amber renkte.
+- Durum `ready` veya `served` olunca değerlendirme formu: her ürün için 5 yıldız, "Moita'yı puanla" 5 yıldız (zorunlu), yorum (isteğe bağlı), "Değerlendirmeyi gönder". Gönderilince teşekkür mesajı. Sipariş başına bir kez.
+- İptal edilen siparişte açıklayıcı mesaj.
+
+### Barista panosu (`/barista`)
+- Telefonda tek sütun, tablet/masaüstünde 3 sütun: **Yeni / Hazırlanıyor / Hazır**, başlıkta adet.
+- Sipariş kartı: büyük "Masa 12", "#42", geçen süre ("4 dk"; 10 dakikayı geçince kırmızı), ürünler büyük yazıyla, not amber arka planla vurgulu, müşteri dili TR değilse küçük "EN"/"RU" rozeti, toplam tutar.
+- Kartta tek ana düğme: Hazırlamaya başla → Hazır → Servis edildi. Yeni ve hazırlanan siparişte onay soran "İptal". Tıklayınca iyimser güncelleme yap, hata olursa uyar.
+- Yeni sipariş gelince: ses (Web Audio ile iki tonlu kısa bip; tarayıcılar ses için bir dokunuş istediğinden "Sesi aç" düğmesi, tercih localStorage'da), titreşim, sekme başlığında "(2) Yeni sipariş", kartta belirgin çerçeve.
+- "Ekran açık kalsın" düğmesi (Screen Wake Lock API, destekleniyorsa).
+- Bağlantı koparsa üstte "Bağlantı yok" uyarısı.
+- Altta katlanır liste: son 2 saatte servis edilen veya iptal edilenler, "Geri al" ile tekrar "Hazır"a alınabilir.
+
+### Yönetim (`/admin`)
+- **Menü**: kategori ekle/düzenle/sil (içinde ürün varsa silinmez ve nedeni yazılır); ürün ekle/düzenle/sil; TR/EN/RU ad ve açıklama alanları (TR zorunlu); fiyat TL olarak girilir, kuruşa çevrilir; sıra; tek dokunuşla "şu an yok / var" anahtarı (en sık kullanılacak işlem bu, listede doğrudan görünsün).
+- **Masalar**: masa sayısı (1–200) ayarı; liste (numara, aktif mi, QR bağlantısı); "QR'ı yenile"; "QR'ları yazdır" → `/admin/qr`.
+- **QR çıktısı**: A4'te sayfa başına 6–8 kart. Kartta wordmark, "Masa 12", QR, altında "Menü ve sipariş için okutun · Scan to order · Сканируйте, чтобы заказать". QR adresi için önce `SITE_URL` env, yoksa isteğin host'u. `@media print`'te düğmeler gizlensin.
+- **Değerlendirmeler**: kafe ortalaması ve toplam sayı, ürün ortalamaları (düşükten yükseğe sıralanabilir), son 100 değerlendirme (tarih, masa, sipariş no, yıldızlar, yorum).
+
+## Tasarım
+
+Hedef: sakin, net ve Moita'ya ait. Genel geçer "kafe şablonu" gibi durmasın.
+
+- **Renkler**
+  - Kağıt `#F1F4F2` (serin, hafif yeşilimsi beyaz; krem DEĞİL)
+  - Mürekkep `#000000` (logodaki saf siyah)
+  - Liman yeşili `#0E5A54` (vurgu ve ana düğmeler; kafenin iç duvarındaki yeşilden)
+  - Soluk yeşil `#D7E6E2`
+  - Gri metin `#56645F`, çizgi `#D3DAD6`
+  - Sinema amberi `#E8A93A` (sadece "Hazır" durumu, yıldızlar ve not vurgusu)
+  - Hata `#B3261E`
+- **Tipografi**: kategori başlıkları büyük, italik Cormorant (liman yeşili); ürün adları Cormorant semibold; geri kalan her şey Manrope. Fiyatlarda `tabular-nums`.
+- **Yerleşim**: kart yığını yok. Menü ince çizgilerle ayrılmış liste, sola hizalı. Tek yuvarlatma dili: düğmeler tam yuvarlak (pill), paneller büyük köşe.
+- **Kaçınılacaklar**: emoji, TÜMÜ BÜYÜK HARF etiketler, başlıklarda tek kelimeyi renklendirme, her kartta gölge, giriş animasyonları, gradyan süsler, düğme metninin sonuna "→".
+- **Erişilebilirlik**: dokunma hedefleri en az 40px, görünür klavye odağı, `prefers-reduced-motion`'a uy, form alanlarında etiket, durum değişimlerinde `aria-live`, iPhone çentiği için `env(safe-area-inset-bottom)`.
+- **Metin dili**: sade, etken çatı, ne olacağını söyleyen düğmeler ("Siparişi gönder", "Değerlendirmeyi gönder"). Hata mesajı ne olduğunu ve ne yapılacağını söylesin, özür dilemesin.
+
+## Örnek menü (fiyatlar TL, örnektir)
+
+Açıklamaları da 3 dile çevir; Rusçayı doğal yaz.
+
+| Kategori | Ürün (TR / EN / RU) | Fiyat | Açıklama (TR) |
+|---|---|---|---|
+| Espresso bazlı | Espresso / Espresso / Эспрессо | 120 | Tek shot, günün çekirdeği. |
+| | Americano / Americano / Американо | 150 | Çift shot ve sıcak su. |
+| | Cortado / Cortado / Кортадо | 160 | Eşit oranda espresso ve süt. |
+| | Flat White / Flat White / Флэт уайт | 185 | Çift ristretto, ince köpüklü süt. |
+| | Cappuccino / Cappuccino / Капучино | 185 | Espresso, süt ve bol köpük. |
+| | Latte / Latte / Латте | 190 | Yumuşak içimli, bol sütlü. |
+| | Mocha / Mocha / Мокко | 210 | Bitter çikolata, espresso ve süt. |
+| Demleme | V60 / V60 / V60 | 200 | Tek kökenli çekirdekle filtre demleme. |
+| | Chemex (2 kişilik) / Chemex (for two) / Кемекс (на двоих) | 360 | Paylaşmak için temiz ve berrak bir demleme. |
+| | Türk kahvesi / Turkish coffee / Кофе по-турецки | 130 | Közde, yanında lokum ve su. |
+| Soğuk | Cold Brew / Cold Brew / Колд брю | 200 | 18 saat soğuk demleme. |
+| | Iced Latte / Iced Latte / Айс латте | 200 | Buz, süt ve çift shot. |
+| | Iced Americano / Iced Americano / Айс американо | 160 | Buz üzerine çift shot. |
+| | Espresso Tonic / Espresso Tonic / Эспрессо-тоник | 220 | Tonik, buz ve portakal kabuğu. |
+| | Ev yapımı limonata / House lemonade / Домашний лимонад | 170 | Taze sıkım limon ve nane. |
+| Çay ve diğerleri | Çay / Turkish tea / Турецкий чай | 60 | İnce belli bardakta. |
+| | Matcha Latte / Matcha Latte / Матча латте | 230 | Seremonik matcha ve süt. |
+| | Chai Latte / Chai Latte / Чай латте | 210 | Baharatlı siyah çay ve süt. |
+| | Sıcak çikolata / Hot chocolate / Горячий шоколад | 200 | Bitter çikolata, sıcak süt. |
+| Tatlı ve atıştırmalık | San Sebastian / San Sebastian cheesecake / Чизкейк Сан-Себастьян | 260 | Yanık yüzeyli cheesecake. |
+| | Brownie / Brownie / Брауни | 190 | Yoğun çikolatalı, cevizli. |
+| | Kurabiye / Cookie / Печенье | 110 | Tuzlu karamel ve çikolata parçalı. |
+| | Tereyağlı kruvasan / Butter croissant / Круассан | 150 | Günlük, fırından. |
+
+Kategori adları: Espresso bazlı / Espresso / На основе эспрессо · Demleme / Brewed / Альтернатива · Soğuk / Cold / Холодные напитки · Çay ve diğerleri / Tea & more / Чай и другое · Tatlı ve atıştırmalık / Sweets & bites / Десерты и выпечка
+
+## Ortam değişkenleri (`.env.example` oluştur)
+
+```
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=      # sadece sunucu
+STAFF_PASSCODE=           # barista, en az 8 karakter önerilir
+ADMIN_PASSCODE=           # yönetici, baristadan farklı
+SESSION_SECRET=           # 40+ karakter rastgele
+SITE_URL=                 # QR kodlardaki adres, örn. https://menu.moitacoffee.com
+```
+
+## Yapım sırası
+
+Her adımın sonunda `npm run build` hatasız geçsin ve adımı kullanıcıya kısaca göster.
+
+1. **Kurulum**: Next.js + Tailwind + fontlar, `Store` arayüzü, bellek içi demo deposu, örnek menü, doğrulama yardımcıları.
+2. **Müşteri menüsü ve sepet**: demo'da `/t/demo-masa-5` üzerinden sipariş verilebilsin.
+3. **Sipariş bileti ve değerlendirme**.
+4. **Barista panosu**: iki tarayıcı sekmesiyle dene (birinde sipariş ver, diğerinde 3 saniye içinde görünsün, durum değişince müşteri ekranı güncellensin).
+5. **Yönetim paneli ve QR çıktısı**.
+6. **Supabase**: migration + seed SQL, `supabase` deposu, kurulum talimatı.
+7. **Uçtan uca test**: `webapp-testing` skill'i ile Playwright. Senaryo: menüyü aç → 2 ürün ekle → not yaz → gönder → barista girişi → durumu ilerlet → müşteri ekranında "Hazır" → değerlendir → yönetimde değerlendirmeyi gör. Ayrıca geçersiz token, stokta olmayan ürün, yanlış şifre, başka masanın siparişine erişim denemesi (reddedilmeli). Ekran görüntülerini mobil (375px) ve tablet boyutunda kontrol et.
+8. **README.md (Türkçe)**: demo modda çalıştırma, Supabase kurulumu (SQL Editor'de migration'ları çalıştırma, anahtarları alma), Vercel'e yükleme, QR yazdırma, şifreleri belirleme.
+
+## Hangi skill ne zaman
+
+Proje klasöründe `.claude/skills/` altında kurulu:
+- `frontend-design`: müşteri ekranları ve bilet tasarımı. Yukarıdaki tasarım kararlarını bozma.
+- `vercel-react-best-practices`: Server Components / Server Actions, gereksiz istemci JS'inden kaçınma, paralel veri çekme (`Promise.all`), action'larda yetki kontrolü.
+- `web-design-guidelines`: bitmiş ekranları erişilebilirlik ve kullanım açısından gözden geçir.
+- `supabase` ve `supabase-postgres-best-practices`: şema, RLS, grant'ler, index'ler, RPC. Supabase sık değişiyor; uygulamadan önce güncel dokümana bak.
+- `webapp-testing`: 7. adım.
+
+## Kapsam dışı (v1)
+
+Online ödeme, fiş yazıcı, garson çağırma, ürün seçenekleri/ekstralar (yulaf sütü +₺, ekstra shot; şimdilik sipariş notuyla), ürün fotoğrafları, müşteri hesabı, raporlama/ciro ekranı. Bunlar istenirse sonraki sürüm.
+
+## Kullanıcıdan beklenenler (açık konular)
+
+- Gerçek menü ve fiyatlar (yönetim panelinden girilecek)
+- Kesin masa sayısı (şimdilik 40)
+- Alan adı (QR'lar basılmadan önce `SITE_URL` kesinleşmeli; sonradan değişirse QR'lar yeniden basılır)
+- Logo dosyası (SVG ya da yüksek çözünürlüklü PNG), gelirse wordmark yerine kullanılır
+- Supabase projesi ve Vercel hesabı

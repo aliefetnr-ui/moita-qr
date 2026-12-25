@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+
+@theme {
+  --color-paper: #f1f4f2;
+  --color-ink: #000000;
+  --color-harbor: #0e5a54;
+  --color-mist: #d7e6e2;
+  --color-muted: #56645f;
+  --color-line: #d3dad6;
+  /* Sadece "Hazır" durumu, yıldızlar ve not vurgusu */
+  --color-cinema: #e8a93a;
+  --color-danger: #b3261e;
+
+  --radius-panel: 1.75rem;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-harbor);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

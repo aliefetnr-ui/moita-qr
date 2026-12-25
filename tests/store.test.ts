@@ -1,0 +1,206 @@
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import { getDataMode } from "../src/lib/env.ts";
+import type { AppErrorCode } from "../src/lib/errors.ts";
+import { createMemoryStore } from "../src/lib/store/memory.ts";
+import type { OrderLineInput } from "../src/lib/types.ts";
+import { isTableToken, parsePriceTL } from "../src/lib/validation.ts";
+
+const TOKEN = "demo-masa-5";
+const code = (value: AppErrorCode) => ({ code: value });
+
+async function setup() {
+  const store = createMemoryStore();
+  const { categories, products } = await store.getMenu();
+  const [first, second] = products;
+  const [category] = categories;
+  assert.ok(first && second && category);
+  const order = (items: OrderLineInput[], note = "") =>
+    store.placeOrder({ token: TOKEN, items, note, lang: "ru" });
+  return { store, categories, products, first, second, category, order };
+}
+
+afterEach(() => {
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SECRET_KEY;
+});
+
+test("örnek menü eksiksiz ve üç dilde", async () => {
+  const { store, categories, products } = await setup();
+  assert.equal(categories.length, 5);
+  assert.equal(products.length, 23);
+  assert.equal((await store.listTables()).length, 40);
+  for (const { name, desc } of products) {
+    for (const value of [...Object.values(name), ...Object.values(desc)]) {
+      assert.notEqual(value, "");
+    }
+  }
+});
+
+test("fiyat ve toplam menüden hesaplanır, istemci fiyatı yok sayılır", async () => {
+  const { first, second, order } = await setup();
+  const tampered = { productId: first.id, qty: 2, unitPriceKurus: 1 };
+  const placed = await order([tampered, { productId: second.id, qty: 1 }]);
+  assert.equal(placed.totalKurus, first.priceKurus * 2 + second.priceKurus);
+  assert.equal(placed.items[0]?.unitPriceKurus, first.priceKurus);
+  assert.equal(placed.tableNumber, 5);
+});
+
+test("satışta olmayan ürün siparişe girmez", async () => {
+  const { store, first, second, order } = await setup();
+  await store.setProductAvailability(first.id, false);
+  await assert.rejects(order([{ productId: first.id, qty: 1 }]), code("EMPTY_ORDER"));
+  const placed = await order([
+    { productId: first.id, qty: 1 },
+    { productId: second.id, qty: 1 },
+  ]);
+  assert.equal(placed.items.length, 1);
+});
+
+test("sipariş sınırları", async () => {
+  const { store, first, order } = await setup();
+  const line = { productId: first.id, qty: 1 };
+  await assert.rejects(order([]), code("EMPTY_ORDER"));
+  await assert.rejects(order([{ ...line, qty: 21 }]), code("INVALID_INPUT"));
+  await assert.rejects(order([{ ...line, qty: 0 }]), code("INVALID_INPUT"));
+  await assert.rejects(order([{ ...line, qty: 1.5 }]), code("INVALID_INPUT"));
+  await assert.rejects(
+    order([{ ...line, qty: 15 }, { ...line, qty: 15 }]),
+    code("INVALID_INPUT"),
+  );
+  await assert.rejects(order(Array(31).fill(line)), code("INVALID_INPUT"));
+  await assert.rejects(order([line], "a".repeat(301)), code("INVALID_INPUT"));
+
+  const placed = await order([line], "a".repeat(300));
+  for (let i = 0; i < 4; i++) await order([line]);
+  await assert.rejects(order([line]), code("TOO_MANY_OPEN_ORDERS"));
+  // Hazır sipariş açık sayılmaz.
+  await store.setOrderStatus(placed.id, "preparing");
+  await assert.rejects(order([line]), code("TOO_MANY_OPEN_ORDERS"));
+  await store.setOrderStatus(placed.id, "ready");
+  await order([line]);
+});
+
+test("başka masa siparişi göremez ve puanlayamaz", async () => {
+  const { store, first, order } = await setup();
+  const { id } = await order([{ productId: first.id, qty: 1 }]);
+  await store.setOrderStatus(id, "preparing");
+  await store.setOrderStatus(id, "ready");
+  assert.ok(await store.getOrderForTable(TOKEN, id));
+  assert.equal(await store.getOrderForTable("demo-masa-6", id), null);
+  await assert.rejects(
+    store.submitRating({
+      token: "demo-masa-6",
+      orderId: id,
+      cafeScore: 5,
+      comment: "",
+      products: [],
+    }),
+    code("NOT_FOUND"),
+  );
+});
+
+test("durum yalnızca izin verilen yönde değişir", async () => {
+  const { store, first, order } = await setup();
+  const { id } = await order([{ productId: first.id, qty: 1 }]);
+  await assert.rejects(store.setOrderStatus(id, "served"), code("INVALID_TRANSITION"));
+  await store.setOrderStatus(id, "cancelled");
+  assert.equal((await store.listActiveOrders()).length, 0);
+  assert.equal((await store.listClosedOrders(new Date(0))).length, 1);
+  await store.setOrderStatus(id, "ready");
+  await assert.rejects(store.setOrderStatus(id, "cancelled"), code("INVALID_TRANSITION"));
+});
+
+test("sipariş hazır olunca bir kez değerlendirilir", async () => {
+  const { store, first, second, order } = await setup();
+  const { id } = await order([{ productId: first.id, qty: 1 }]);
+  const rating = {
+    token: TOKEN,
+    orderId: id,
+    cafeScore: 4,
+    comment: "",
+    products: [{ productId: first.id, score: 5 }],
+  };
+  await assert.rejects(store.submitRating(rating), code("NOT_RATEABLE"));
+  await store.setOrderStatus(id, "preparing");
+  await store.setOrderStatus(id, "ready");
+  await assert.rejects(
+    store.submitRating({ ...rating, products: [{ productId: second.id, score: 5 }] }),
+    code("INVALID_INPUT"),
+  );
+  await assert.rejects(store.submitRating({ ...rating, cafeScore: 6 }), code("INVALID_INPUT"));
+  await store.submitRating(rating);
+  await assert.rejects(store.submitRating(rating), code("ALREADY_RATED"));
+  assert.deepEqual(await store.getCafeRatingSummary(), { average: 4, count: 1 });
+  assert.deepEqual(await store.getProductRatingSummary(), [
+    { productId: first.id, average: 5, count: 1 },
+  ]);
+});
+
+test("menü yönetimi", async () => {
+  const { store, first, category, order } = await setup();
+  await assert.rejects(store.deleteCategory(category.id), code("CATEGORY_NOT_EMPTY"));
+  const created = await store.createCategory({
+    name: { tr: "Öğle Işığı", en: "", ru: "" },
+    sort: 60,
+  });
+  assert.equal(created.slug, "ogle-isigi");
+  await store.deleteCategory(created.id);
+
+  const placed = await order([{ productId: first.id, qty: 1 }]);
+  await store.deleteProduct(first.id);
+  const after = await store.getOrderForTable(TOKEN, placed.id);
+  assert.equal(after?.items[0]?.productId, null);
+  assert.equal(after?.items[0]?.nameSnapshot, first.name.tr);
+});
+
+test("masa sayısı ve token yenileme", async () => {
+  const { store } = await setup();
+  await store.setTableCount(4);
+  assert.equal(await store.getTableByToken(TOKEN), null);
+  assert.equal((await store.setTableCount(42)).length, 42);
+  const table = await store.getTableByToken(TOKEN);
+  assert.ok(table);
+  const renewed = await store.renewTableToken(table.id);
+  assert.match(renewed.token, /^[0-9a-f]{16}$/);
+  assert.equal(await store.getTableByToken(TOKEN), null);
+  await assert.rejects(store.setTableCount(201), code("INVALID_INPUT"));
+});
+
+test("dönen veri depoyu değiştirmez", async () => {
+  const { store, first } = await setup();
+  first.priceKurus = 1;
+  const { products } = await store.getMenu();
+  assert.equal(products[0]?.priceKurus, 12_000);
+});
+
+test("TL kuruşa çevrilir", () => {
+  const cases: [string, number][] = [
+    ["120", 12_000],
+    ["120,5", 12_050],
+    ["120.50", 12_050],
+    ["1.250", 125_000],
+    ["1.250,75", 125_075],
+    ["₺ 19,99", 1_999],
+    ["0", 0],
+  ];
+  for (const [input, kurus] of cases) assert.equal(parsePriceTL(input), kurus);
+  for (const input of ["", "-5", "12,345", "abc", "10001"]) {
+    assert.throws(() => parsePriceTL(input), code("INVALID_INPUT"));
+  }
+});
+
+test("token biçimi", () => {
+  assert.ok(isTableToken("0123456789abcdef"));
+  for (const bad of ["demo-masa-0", "0123456789ABCDEF", "abc", 5, null]) {
+    assert.equal(isTableToken(bad), false);
+  }
+});
+
+test("yarım Supabase ayarı demo moduna düşmez", () => {
+  assert.equal(getDataMode(), "demo");
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  assert.throws(getDataMode, /SUPABASE_SECRET_KEY/);
+  process.env.SUPABASE_SECRET_KEY = "x";
+  assert.equal(getDataMode(), "supabase");
+});
