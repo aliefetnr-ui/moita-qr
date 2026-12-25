@@ -108,11 +108,12 @@ export const test = base.extend<
   ],
 
   /** Ayrı bir cihaz gibi yeni sayfa açar; beklenmeyen konsol hatası testi düşürür. */
-  open: async ({ browser, origin }, use) => {
+  open: async ({ browser, origin, isMobile, viewport: screen }, use) => {
     const errors: string[] = [];
     const pages: Page[] = [];
     await use(async (path, options = {}) => {
-      const { viewport = PHONE, locale = "tr-TR", expectedErrors } = options;
+      const { locale = "tr-TR", expectedErrors } = options;
+      const viewport = isMobile ? screen : (options.viewport ?? PHONE);
       const context = await browser.newContext({
         viewport,
         locale,
@@ -141,7 +142,22 @@ export const test = base.extend<
 
 export async function login(page: Page, passcode: string): Promise<void> {
   await page.getByLabel("Şifre").fill(passcode);
+  const answered = page.waitForResponse(
+    (response) => response.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Giriş yap" }).click();
+  await answered;
+
+  // Safari, Secure çerezi http://localhost adresine göndermez. Sitede HTTPS var;
+  // burada yalnızca test tarayıcısındaki kopya yerel adrese uygun hale gelir.
+  // Çerezin Secure olduğunu tests/http denetler.
+  const context = page.context();
+  if (context.browser()?.browserType().name() !== "webkit") return;
+  const cookies = await context.cookies();
+  const session = cookies.find((cookie) => cookie.name === "moita_session");
+  if (!session) return;
+  await context.clearCookies({ name: session.name });
+  await context.addCookies([{ ...session, secure: false }]);
 }
 
 export const addButton = (page: Page, product: string): Locator =>

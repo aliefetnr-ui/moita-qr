@@ -97,6 +97,7 @@ test("QR çıktısı 7 sayfa, adresler doğru, yerel adreste uyarır", async ({
   open,
   origin,
   server,
+  browserName,
 }) => {
   const page = await open("/admin/qr", { viewport: TABLET });
   await login(page, ADMIN_PASSCODE);
@@ -131,9 +132,12 @@ test("QR çıktısı 7 sayfa, adresler doğru, yerel adreste uyarır", async ({
     await server.setSiteUrl("");
   }
 
-  const pdf = await page.pdf({ preferCSSPageSize: true });
-  const pageCount = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length;
-  expect(pageCount).toBe(7);
+  // PDF çıktısını yalnızca Chromium tabanlı tarayıcılar üretebiliyor.
+  if (browserName === "chromium") {
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);
+    expect(pages).toHaveLength(7);
+  }
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: "Yazdır" })).toBeHidden();
   await expect(page.getByText("Masa 40")).toBeVisible();

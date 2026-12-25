@@ -211,7 +211,7 @@ Her adımın sonunda `npm run build` hatasız geçsin ve adımı kullanıcıya k
 5. **Yönetim paneli ve QR çıktısı**.
 6. **Supabase**: migration + seed SQL, `supabase` deposu, kurulum talimatı.
 7. **Uçtan uca test**: `webapp-testing` skill'i ile Playwright. Senaryo: menüyü aç → 2 ürün ekle → not yaz → gönder → barista girişi → durumu ilerlet → müşteri ekranında "Hazır" → değerlendir → yönetimde değerlendirmeyi gör. Ayrıca geçersiz token, stokta olmayan ürün, yanlış şifre, başka masanın siparişine erişim denemesi (reddedilmeli). Ekran görüntülerini mobil (375px) ve tablet boyutunda kontrol et.
-   - Kalıcı testler `tests/e2e/` altında, `@playwright/test` ile (geliştirme paketi, bilgisayardaki Edge'i kullanır). Komut: `npm run test:e2e` (önce derler). Yetki testleri: `npm run test:http`, birim testleri: `npm test`.
+   - Kalıcı testler `tests/e2e/` altında, `@playwright/test` ile (geliştirme paketi). Üç proje: bilgisayardaki Edge, WebKit (Safari motoru) ve iPhone emülasyonu. Test WebKit'inde ses ve PDF yok; barista sesi iPhone'da elle denenir. Komut: `npm run test:e2e` (önce derler). Yetki testleri: `npm run test:http`, birim testleri: `npm test`.
    - **Testler yalnızca demo modunda çalışır, gerçek Supabase'e asla bağlanmaz.** `.env.local` içindeki Supabase değişkenleri yok sayılır. Bu değişkenler terminalde ya da sistemde tanımlıysa testler başlamadan durur ve uyarır. Sunucu açan her test `tests/support/demo-server.ts` üzerinden açar; bu koruma `tests/demo-guard.test.ts` ile denetlenir.
 8. **README.md (Türkçe)**: demo modda çalıştırma, Supabase kurulumu (SQL Editor'de migration'ları çalıştırma, anahtarları alma), Vercel'e yükleme, QR yazdırma, şifreleri belirleme.
 9. **Yayına alma**, bu sırayla:

@@ -59,6 +59,8 @@ for (const [device, viewport] of [
       await page.screenshot({
         path: info.outputPath(`${name}.png`),
         fullPage: true,
+        // iPhone'un 3 kat çözünürlüğünde uzun sayfalar görüntü sınırını aşıyor.
+        scale: "css",
       });
       expect(await findProblems(page), name).toEqual([]);
     };
@@ -98,13 +100,19 @@ for (const [device, viewport] of [
     await expect(staff.getByText("yulaf sütü")).toBeVisible();
     await staff.getByText(/^Ürünler/).click();
     await check(staff, "barista");
-    for (const [path, name] of [
-      ["/admin", "yonetim-menu"],
-      ["/admin?sekme=masalar", "yonetim-masalar"],
-      ["/admin?sekme=degerlendirmeler", "yonetim-degerlendirmeler"],
-      ["/admin/qr", "qr"],
+    for (const [path, name, content] of [
+      ["/admin", "yonetim-menu", "Espresso bazlı"],
+      ["/admin?sekme=masalar", "yonetim-masalar", "Masa sayısı"],
+      [
+        "/admin?sekme=degerlendirmeler",
+        "yonetim-degerlendirmeler",
+        "Henüz değerlendirme yok.",
+      ],
+      ["/admin/qr", "qr", "Bu QR’ları henüz basma."],
     ] as const) {
       await staff.goto(path);
+      // Oturum düşerse giriş ekranı denetlenip test yanlışlıkla geçmesin.
+      await expect(staff.getByText(content).first()).toBeVisible();
       await check(staff, name);
     }
   });

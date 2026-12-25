@@ -21,22 +21,28 @@ const COUNT_BEEPS = `
 test("yeni sipariş uyarır, geri alınan iptal uyarmaz", async ({
   open,
   store,
+  browserName,
 }) => {
+  // Test WebKit'inde Web Audio yok; ses yalnızca Edge'de denetlenir.
+  const hasAudio = browserName === "chromium";
   const page = await open("/barista", {
     viewport: TABLET,
-    initScript: COUNT_BEEPS,
+    initScript: hasAudio ? COUNT_BEEPS : "window.beeps = 0;",
   });
   const beeps = () => page.evaluate<number>("window.beeps");
   await login(page, STAFF_PASSCODE);
-  await page.getByRole("button", { name: "Sesi aç" }).click();
-  await expect(page.getByRole("button", { name: "Ses açık" })).toBeVisible();
+  if (hasAudio) {
+    await page.getByRole("button", { name: "Sesi aç" }).click();
+    await expect(page.getByRole("button", { name: "Ses açık" })).toBeVisible();
+  }
   const before = await beeps();
+  const alerted = before + (hasAudio ? 2 : 0);
 
   const order = await placeOrder(store, 2, ["Latte"]);
   const card = orderCard(page, order);
   await expect(card).toBeVisible();
   await expect(page).toHaveTitle("(1) Yeni sipariş");
-  await expect.poll(beeps).toBe(before + 2);
+  await expect.poll(beeps).toBe(alerted);
 
   await card.getByRole("button", { name: "İptal", exact: true }).click();
   await card.getByRole("button", { name: "Vazgeç" }).click();
@@ -52,7 +58,7 @@ test("yeni sipariş uyarır, geri alınan iptal uyarmaz", async ({
   ).toBeVisible();
   // İki sorgu boyunca bekle: ses ve başlık uyarısı çıkmamalı.
   await page.waitForTimeout(5_500);
-  expect(await beeps()).toBe(before + 2);
+  expect(await beeps()).toBe(alerted);
   await expect(page).not.toHaveTitle(/Yeni sipariş/);
 });
 
@@ -80,7 +86,7 @@ test("başka ekranda değişen sipariş iki kez ilerlemez", async ({
 test("bağlantı kopunca uyarır, dönünce toparlar", async ({ open }) => {
   const page = await open("/barista", {
     viewport: TABLET,
-    expectedErrors: /ERR_INTERNET_DISCONNECTED/,
+    expectedErrors: /ERR_INTERNET_DISCONNECTED|WebKit encountered an internal/,
   });
   await login(page, STAFF_PASSCODE);
   await expect(page.getByText("Yeni sipariş yok.")).toBeVisible();
