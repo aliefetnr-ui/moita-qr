@@ -22,6 +22,38 @@ export function assertNoSupabase(env: NodeJS.ProcessEnv = process.env): void {
   );
 }
 
+async function listen() {
+  const app = next({ dev: false, dir: ROOT });
+  await app.prepare();
+  const server = createServer(app.getRequestHandler());
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const origin = `http://localhost:${(server.address() as AddressInfo).port}`;
+  const close = async () => {
+    server.closeAllConnections();
+    server.close();
+    await app.close();
+  };
+  return { origin, close };
+}
+
+/**
+ * Yayındaki gibi, demo izni olmadan açar. Boş değerler .env.local'i yok saydırır;
+ * testin vereceği ayarlar gerçek bir projeyi göstermemelidir.
+ */
+export function startProductionServer() {
+  assertNoSupabase();
+  Object.assign(process.env, {
+    NODE_ENV: "production",
+    SUPABASE_URL: "",
+    SUPABASE_SECRET_KEY: "",
+    SITE_URL: "",
+    STAFF_PASSCODE: "",
+    ADMIN_PASSCODE: "",
+    SESSION_SECRET: "",
+  });
+  return listen();
+}
+
 /** Derlenmiş uygulamayı demo modunda açar; demo olduğu doğrulanmadan adresi vermez. */
 export async function startDemoServer() {
   assertNoSupabase();
@@ -36,17 +68,10 @@ export async function startDemoServer() {
     SESSION_SECRET,
   });
 
-  const app = next({ dev: false, dir: ROOT });
-  await app.prepare();
-  const server = createServer(app.getRequestHandler());
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  const origin = `http://localhost:${(server.address() as AddressInfo).port}`;
-
-  const close = async () => {
-    server.closeAllConnections();
-    server.close();
-    await app.close();
-  };
+  // Derlenmiş uygulama normalde demo modunu reddeder (src/lib/env.ts).
+  (globalThis as { __moitaAllowDemoInTests?: boolean }).__moitaAllowDemoInTests =
+    true;
+  const { origin, close } = await listen();
 
   // Ana sayfa masa bağlantılarını yalnızca demo modunda listeler.
   const home = await (await fetch(origin)).text();

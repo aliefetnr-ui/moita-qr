@@ -275,3 +275,20 @@ test("yarım Supabase ayarı demo moduna düşmez", () => {
   process.env.SUPABASE_SECRET_KEY = "x";
   assert.equal(getDataMode(), "supabase");
 });
+
+test("yayında eksik ayar demo moduna düşmez", () => {
+  const env = process.env as Record<string, string | undefined>;
+  const before = env.NODE_ENV;
+  try {
+    env.NODE_ENV = "production";
+    assert.throws(getDataMode, /STAFF_PASSCODE/);
+    env.NODE_ENV = "development";
+    assert.equal(getDataMode(), "demo");
+    env.VERCEL_ENV = "production";
+    assert.throws(getDataMode, /SESSION_SECRET/);
+  } finally {
+    delete env.VERCEL_ENV;
+    if (before === undefined) delete env.NODE_ENV;
+    else env.NODE_ENV = before;
+  }
+});

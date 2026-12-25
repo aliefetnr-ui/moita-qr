@@ -65,6 +65,7 @@ Yönetici:
 - Veri erişimini tek bir `Store` arayüzünün arkasına koy; iki uygulaması olsun: `memory` ve `supabase`.
 - Demo'da masa token'ları sabit olsun (`demo-masa-1` … `demo-masa-40`). Ana sayfa (`/`) demo modunda masa bağlantılarını listelesin.
 - Demo'da şifreler env boşsa barista `1111`, yönetici `9999` olsun ve giriş ekranında bu yazsın. Gerçek modda env zorunlu; yoksa giriş "ayarlanmamış" hatası versin.
+- **Yayında demo modu asla çalışmaz.** Üretimde (`NODE_ENV=production` ya da Vercel) `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `STAFF_PASSCODE`, `ADMIN_PASSCODE` veya `SESSION_SECRET` eksikse bütün istekler 503 ile "Site ayarları eksik" sayfası alır (`src/proxy.ts`), eksik değişkenin yalnızca adı günlüğe yazılır. Demo yalnızca `npm run dev` ve testlerde çalışır; testler izni süreç içinden verir, ortam değişkeniyle açılamaz.
 - Bellek deposunu `globalThis` üzerinde tut (dev sunucusundaki hot reload'da kaybolmasın).
 
 ### Canlı güncelleme
@@ -215,7 +216,7 @@ Her adımın sonunda `npm run build` hatasız geçsin ve adımı kullanıcıya k
    - **Testler yalnızca demo modunda çalışır, gerçek Supabase'e asla bağlanmaz.** `.env.local` içindeki Supabase değişkenleri yok sayılır. Bu değişkenler terminalde ya da sistemde tanımlıysa testler başlamadan durur ve uyarır. Sunucu açan her test `tests/support/demo-server.ts` üzerinden açar; bu koruma `tests/demo-guard.test.ts` ile denetlenir.
 8. **README.md (Türkçe)**: demo modda çalıştırma, Supabase kurulumu (SQL Editor'de migration'ları çalıştırma, anahtarları alma), Vercel'e yükleme, QR yazdırma, şifreleri belirleme.
 9. **Yayına alma**, bu sırayla:
-   1. Vercel'e yükle (bölge `fra1`).
+   1. Vercel'e yükle. Bölge `vercel.json` içinde sabit: `dub1` (Supabase projesi İrlanda'da, `eu-west-1`). İkisi aynı bölgede kalmalı.
    2. Ortam değişkenlerini Vercel'e gir (`.env.example` listesindekiler; gizli değerler git'e ya da sohbete yazılmaz).
    3. Alan adını bağla ve `SITE_URL`'i bu adrese ayarla.
    4. Yayındaki sitede kısa bir duman testi yap.

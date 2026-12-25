@@ -114,11 +114,13 @@ npm run dev
 
 `SUPABASE_URL` ve `SUPABASE_SECRET_KEY` boşsa uygulama bellek içi örnek veriyle açılır. http://localhost:3000 masa bağlantılarını listeler. Barista şifresi `1111`, yönetici şifresi `9999`. Sunucu kapanınca veriler silinir.
 
+Demo modu yalnızca `npm run dev` ile çalışır. Yayında ya da `npm start` ile açılan sürümde zorunlu değişkenlerden biri eksikse site "Site ayarları eksik" sayfasını gösterir ve eksik değişkenin adını sunucu günlüğüne yazar.
+
 Safari `http://localhost` üzerinde `npm start` ile açılan üretim sürümünde oturumu tutmaz, çünkü oturum çerezi yalnızca HTTPS'te gönderilir. Yayındaki site bundan etkilenmez.
 
 ### Supabase kurulumu
 
-1. [supabase.com](https://supabase.com) adresinde boş bir proje aç. Bölge olarak **Central EU (Frankfurt)** seç. Bölge proje açılırken belirlenir ve Vercel'deki `fra1` ile aynı şehirdedir.
+1. [supabase.com](https://supabase.com) adresinde boş bir proje aç. Bölge proje açılırken belirlenir, sonradan değişmez. Yeni kurulumda **Central EU (Frankfurt)** seç ve `vercel.json` içindeki bölgeyi `fra1` yap. Mevcut Moita projesi **İrlanda**'dadır (`eu-west-1`), bu yüzden dosyada `dub1` yazar. İkisi aynı bölgede olmazsa her istek yavaşlar.
 2. **SQL Editor**'de şu dosyaların **içeriğini** sırayla, her birini ayrı sorguda çalıştır:
 
    | Sıra | Dosya | Ne yapar |
@@ -160,7 +162,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | Komut | Ne yapar |
 |---|---|
 | `npm test` | Birim testleri |
-| `npm run test:http` | Yetki testleri. Önce `npm run build` gerekir. |
+| `npm run test:http` | Yetki ve yayın ayarı testleri. Önce `npm run build` gerekir. |
 | `npm run test:e2e` | Derler, sonra Edge, Safari motoru ve iPhone ekranında bütün akışı dener |
 | `npm run typecheck` | Tip kontrolü |
 
@@ -186,10 +188,10 @@ Testler Safari'nin kendisini değil motorunu kullanır. Windows'taki sürümünd
 
 1. Kodu **özel (private)** bir GitHub deposuna gönder.
 2. [vercel.com](https://vercel.com) adresinde bu depoyu yeni proje olarak içe aktar.
-3. **Settings > Environment Variables** bölümüne yukarıdaki altı değişkeni **Production** için gir. Gizli olanları **Secret** olarak kaydet. Alan adı kesinleşmediyse `SITE_URL` boş kalabilir.
-4. **Settings > Functions > Function Regions** bölümünde **Frankfurt (`fra1`)** seç. Varsayılan bölge ABD'dir ve her istek yavaşlar.
+3. **Settings > Environment Variables** bölümüne yukarıdaki altı değişkeni **Production** için gir. Gizli olanları **Secret** olarak kaydet. Alan adı kesinleşmediyse `SITE_URL` boş kalabilir, diğer beşi zorunludur. Site "Site ayarları eksik" derse eksik değişkenin adına **Logs** bölümünden bak.
+4. Bölge için panelde bir şey seçme. `vercel.json` içindeki `regions` panel ayarının yerine geçer.
 5. **Settings > Domains** bölümünden alan adını bağla, `SITE_URL` değerini bu adrese ayarla.
-6. **Deployments** bölümünden yeniden yayınla (**Redeploy**). Ortam değişkeni ve bölge değişiklikleri ancak yeni yayında geçerli olur.
+6. **Deployments** bölümünden yeniden yayınla (**Redeploy**). Ortam değişkeni değişiklikleri ancak yeni yayında geçerli olur.
 
 Ücretsiz planların kısıtları:
 
