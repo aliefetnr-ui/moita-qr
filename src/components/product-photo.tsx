@@ -31,7 +31,7 @@ export function ProductPhoto({
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center bg-white text-(--tone) ${className}`}
+      className={`flex shrink-0 items-center justify-center bg-(--photo-bg,white) text-(--tone) ${className}`}
     >
       <svg
         viewBox="0 0 60 60"

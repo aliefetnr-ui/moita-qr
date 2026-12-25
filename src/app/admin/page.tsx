@@ -5,6 +5,7 @@ import { AdminLogin } from "@/components/admin/admin-login";
 import { MenuTab } from "@/components/admin/menu-tab";
 import { RatingsTab } from "@/components/admin/ratings-tab";
 import { TablesTab } from "@/components/admin/tables-tab";
+import { CONTAINER } from "@/components/admin/ui";
 import { Wordmark } from "@/components/wordmark";
 import { getRole } from "@/lib/auth/current";
 import { getStore } from "@/lib/store";
@@ -32,52 +33,51 @@ export default async function AdminPage({
   const active = TABS.find((tab) => tab.slug === sekme) ?? TABS[0];
 
   return (
-    <div
-      lang="tr"
-      className="mx-auto max-w-3xl px-5 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]"
-    >
-      <header>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <div className="flex items-end gap-4">
-            <Wordmark className="text-4xl" />
-            <h1 className="text-muted">Yönetim</h1>
-          </div>
-          <div className="-mx-3 flex items-center">
-            <Link
-              href="/barista"
-              prefetch={false}
-              className="inline-flex min-h-11 items-center px-3 text-harbor underline underline-offset-4"
-            >
-              Barista panosu
-            </Link>
-            <form action={logout}>
-              <button
-                type="submit"
-                className="min-h-11 rounded-full px-3 text-muted hover:text-ink"
+    <div lang="tr" className="min-h-dvh">
+      <header className="bg-harbor text-white [&_:focus-visible]:outline-white">
+        <div className={`${CONTAINER} pt-[calc(1.25rem+env(safe-area-inset-top))] pb-4`}>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="flex items-end gap-4">
+              <Wordmark className="text-5xl" />
+              <h1 className="text-mist">Yönetim</h1>
+            </div>
+            <div className="-mx-3 flex items-center">
+              <Link
+                href="/barista"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center px-3 underline underline-offset-4 hover:text-mist"
               >
-                Çıkış
-              </button>
-            </form>
-          </div>
-        </div>
-        <nav aria-label="Yönetim bölümleri" className="mt-4">
-          <ul className="flex gap-5 border-b border-line">
-            {TABS.map((tab) => (
-              <li key={tab.slug}>
-                <Link
-                  href={`/admin?sekme=${tab.slug}`}
-                  aria-current={tab === active ? "page" : undefined}
-                  className="flex min-h-12 items-center border-b-2 border-transparent text-muted hover:text-ink aria-[current]:border-harbor aria-[current]:font-semibold aria-[current]:text-ink"
+                Barista panosu
+              </Link>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  className="min-h-11 rounded-full px-3 text-mist hover:text-white"
                 >
-                  {tab.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+                  Çıkış
+                </button>
+              </form>
+            </div>
+          </div>
+          <nav aria-label="Yönetim bölümleri" className="mt-5">
+            <ul className="-mx-2 flex flex-wrap gap-1">
+              {TABS.map((tab) => (
+                <li key={tab.slug}>
+                  <Link
+                    href={`/admin?sekme=${tab.slug}`}
+                    aria-current={tab === active ? "page" : undefined}
+                    className="flex min-h-11 items-center rounded-full px-3.5 text-mist hover:bg-white/15 hover:text-white aria-[current]:bg-white aria-[current]:font-semibold aria-[current]:text-harbor"
+                  >
+                    {tab.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </header>
 
-      <main className="mt-7">
+      <main>
         {active.slug === "menu" ? <MenuSection /> : null}
         {active.slug === "masalar" ? <TablesSection /> : null}
         {active.slug === "degerlendirmeler" ? (
@@ -125,7 +125,7 @@ async function RatingsSection({ isDescending }: { isDescending: boolean }) {
       cafe={cafe}
       summaries={summaries}
       ratings={ratings}
-      products={menu.products}
+      menu={menu}
       isDescending={isDescending}
     />
   );

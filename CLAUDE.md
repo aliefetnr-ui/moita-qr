@@ -141,10 +141,11 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 - Altta katlanır "Ürünler" bölümü: yalnızca "şu an yok / var" anahtarı.
 
 ### Yönetim (`/admin`)
+- **Görünüm**: üstte liman yeşili bant (wordmark, sekmeler, barista panosu, çıkış). Menü sekmesinde kategoriler müşteri menüsündeki renklerinde, ürünler beyaz kartta; masalar ve yorumlar da kart. Bilgisayarda çok sütun.
 - **Menü**: kategori ekle/düzenle/sil (içinde ürün varsa silinmez ve nedeni yazılır); ürün ekle/düzenle/sil; TR/EN/RU ad ve açıklama alanları (TR zorunlu); fiyat TL olarak girilir, kuruşa çevrilir; sıra; tek dokunuşla "şu an yok / var" anahtarı (en sık kullanılacak işlem bu, listede doğrudan görünsün).
 - **Masalar**: masa sayısı (1–200) ayarı (azaltınca fazla masalar silinmez, kapatılır); liste (numara, aktif mi, QR bağlantısı); "QR'ı yenile"; "QR'ları yazdır" → `/admin/qr`.
 - **QR çıktısı**: A4'te sayfa başına 6 kart. Kartta wordmark, "Masa 12", QR, altında "Menü ve sipariş için okutun · Scan to order · Сканируйте, чтобы заказать". QR adresi için önce `SITE_URL` env, yoksa isteğin host'u. `SITE_URL` boş ya da geçersizse veya adres yerel ağdaysa sayfa "bu QR'ları basma" diye uyarır. `@media print`'te düğmeler gizlensin.
-- **Değerlendirmeler**: kafe ortalaması ve toplam sayı, ürün ortalamaları (düşükten yükseğe sıralanabilir), son 100 değerlendirme (tarih, masa, sipariş no, yıldızlar, yorum).
+- **Değerlendirmeler**: kafe ortalaması ve toplam sayı, kaç kişinin kaç yıldız verdiği (son 100 değerlendirmeden), ürün ortalamaları (düşükten yükseğe sıralanabilir), son 100 değerlendirme (tarih, masa, sipariş no, yıldızlar, yorum).
 
 ## Tasarım
 
@@ -160,7 +161,7 @@ Hedef: canlı, net ve Moita'ya ait (kullanıcı 25.12.2026'da canlı renkli seç
   - Sinema amberi `#E8A93A` (sadece "Hazır" durumu, yıldızlar ve not vurgusu)
   - Hata `#B3261E`
 - **Tipografi**: kategori başlıkları büyük, italik Cormorant (kategorinin koyu tonu); ürün adları Cormorant semibold; geri kalan her şey Manrope. Fiyatlarda `tabular-nums`.
-- **Yerleşim**: kart yığını yok. Menü ince çizgilerle ayrılmış liste, sola hizalı. Tek yuvarlatma dili: düğmeler tam yuvarlak (pill), paneller büyük köşe.
+- **Yerleşim**: müşteri ekranlarında kart yığını yok (yönetimde kart kullanılır). Menü ince çizgilerle ayrılmış liste, sola hizalı. Tek yuvarlatma dili: düğmeler tam yuvarlak (pill), paneller büyük köşe.
 - **Kaçınılacaklar**: emoji, TÜMÜ BÜYÜK HARF etiketler, başlıklarda tek kelimeyi renklendirme, her kartta gölge, giriş animasyonları, gradyan süsler, düğme metninin sonuna "→". Hareket yalnızca müşterinin dokunuşuna ya da sipariş durumunun değişmesine tepki olarak kullanılır.
 - **Erişilebilirlik**: dokunma hedefleri en az 40px, görünür klavye odağı, `prefers-reduced-motion`'a uy, form alanlarında etiket, durum değişimlerinde `aria-live`, iPhone çentiği için `env(safe-area-inset-bottom)`.
 - **Metin dili**: sade, etken çatı, ne olacağını söyleyen düğmeler ("Siparişi gönder", "Değerlendirmeyi gönder"). Hata mesajı ne olduğunu ve ne yapılacağını söylesin, özür dilemesin.

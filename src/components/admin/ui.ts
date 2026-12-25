@@ -1,3 +1,7 @@
+/** Üst bant ve sekmeler aynı hizada dursun. */
+export const CONTAINER = "mx-auto w-full max-w-6xl px-5";
+export const SECTION_TITLE =
+  "font-serif text-4xl leading-tight font-medium text-harbor italic";
 export const PRIMARY_BUTTON =
   "min-h-11 rounded-full bg-harbor px-5 font-semibold text-white hover:bg-harbor/90 disabled:opacity-60";
 export const SECONDARY_BUTTON =

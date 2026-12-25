@@ -6,7 +6,10 @@ import { renewTableToken, setTableCount } from "@/app/admin/actions";
 import { LIMITS } from "@/lib/limits";
 import type { CafeTable } from "@/lib/types";
 import { Confirm } from "./confirm";
-import { INPUT, PRIMARY_BUTTON, SECONDARY_BUTTON } from "./ui";
+import { CONTAINER, INPUT, PRIMARY_BUTTON, SECONDARY_BUTTON } from "./ui";
+
+const CARD_ACTION =
+  "inline-flex min-h-11 items-center text-[0.9375rem] text-harbor underline underline-offset-4 hover:text-ink";
 import { useAdminAction } from "./use-admin-action";
 
 /** `openOrders`: henüz servis edilmemiş sipariş sayısı */
@@ -26,9 +29,11 @@ export function TablesTab({ tables }: { tables: AdminTable[] }) {
   const closingWithOrders = closing.filter((table) => table.openOrders > 0);
 
   return (
-    <>
+    <div
+      className={`${CONTAINER} pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]`}
+    >
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="flex flex-wrap items-end gap-3 rounded-panel bg-mist p-5"
         onSubmit={(event) => {
           event.preventDefault();
           setSaved("");
@@ -59,10 +64,14 @@ export function TablesTab({ tables }: { tables: AdminTable[] }) {
             className={INPUT}
           />
         </label>
-        <button type="submit" disabled={isPending} className={PRIMARY_BUTTON}>
+        <button
+          type="submit"
+          disabled={isPending}
+          className={`${SECONDARY_BUTTON} bg-white font-semibold`}
+        >
           Kaydet
         </button>
-        <Link href="/admin/qr" prefetch={false} className={SECONDARY_BUTTON}>
+        <Link href="/admin/qr" prefetch={false} className={`${PRIMARY_BUTTON} inline-flex items-center sm:ml-auto`}>
           QR’ları yazdır
         </Link>
       </form>
@@ -73,31 +82,35 @@ export function TablesTab({ tables }: { tables: AdminTable[] }) {
         {saved}
       </p>
 
-      <ul className="mt-6 divide-y divide-line border-t-2 border-ink">
+      <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         {tables.map((table) => (
           <li
             key={table.id}
-            className="flex flex-wrap items-center justify-between gap-x-4 py-1.5"
+            className={`rounded-3xl p-4 ${table.isActive ? "bg-white" : "border border-dashed border-muted/60"}`}
           >
-            <div className="flex items-baseline gap-3">
-              <h2 className="font-serif text-xl font-semibold">
-                Masa {table.number}
-              </h2>
-              <p className={table.isActive ? "text-muted" : "text-danger"}>
+            <h2
+              className={`font-serif text-[2rem] leading-none font-semibold ${table.isActive ? "" : "text-muted"}`}
+            >
+              Masa {table.number}
+            </h2>
+            <p className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-2 text-[0.9375rem]">
+              <span className={table.isActive ? "text-muted" : "text-danger"}>
                 {table.isActive ? "Açık" : "Kapalı"}
-                {table.openOrders > 0
-                  ? `, ${table.openOrders} açık sipariş`
-                  : ""}
-              </p>
-            </div>
+              </span>
+              {table.openOrders > 0 ? (
+                <span className="rounded-full bg-mist px-2 text-sm leading-6 font-semibold text-harbor">
+                  {table.openOrders} açık sipariş
+                </span>
+              ) : null}
+            </p>
             {table.isActive ? (
-              <div className="-mx-2.5 flex">
+              <div className="mt-1 -mb-2 flex flex-col items-start">
                 <a
                   href={`/t/${table.token}`}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`Masa ${table.number} QR bağlantısı, yeni sekmede açılır`}
-                  className="inline-flex min-h-11 items-center px-2.5 text-harbor underline underline-offset-4 hover:text-ink"
+                  className={CARD_ACTION}
                 >
                   QR bağlantısı
                 </a>
@@ -105,7 +118,7 @@ export function TablesTab({ tables }: { tables: AdminTable[] }) {
                   type="button"
                   aria-label={`QR’ı yenile: Masa ${table.number}`}
                   onClick={() => setRenewing(table)}
-                  className="min-h-11 px-2.5 text-harbor underline underline-offset-4 hover:text-ink"
+                  className={CARD_ACTION}
                 >
                   QR’ı yenile
                 </button>
@@ -154,6 +167,6 @@ export function TablesTab({ tables }: { tables: AdminTable[] }) {
           ) : null}
         </Confirm>
       ) : null}
-    </>
+    </div>
   );
 }
