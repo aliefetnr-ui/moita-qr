@@ -6,6 +6,7 @@ import { CartSheet } from "@/components/menu/cart-sheet";
 import { CategoryTabs } from "@/components/menu/category-tabs";
 import { ProductRow } from "@/components/menu/product-row";
 import { RecentOrders } from "@/components/menu/recent-orders";
+import { TicketStub } from "@/components/ticket-stub";
 import { Wordmark } from "@/components/wordmark";
 import { fill, getDictionary, localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -55,19 +56,19 @@ export default async function MenuPage({ params }: PageProps<"/t/[token]">) {
       products={cartProducts}
     >
       <div className="mx-auto max-w-2xl px-5 pb-[calc(7rem+env(safe-area-inset-bottom))]">
-        <header className="pt-[calc(1.25rem+env(safe-area-inset-top))] pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <h1>
-              <Wordmark className="text-5xl" />
-            </h1>
-            <div className="-mt-1.5 -mr-2 flex flex-col items-end">
-              <LangSwitch lang={lang} label={dict.language} />
-              <p className="mr-3 font-serif text-2xl leading-tight font-semibold">
-                {fill(dict.table, { n: table.number })}
-              </p>
-            </div>
-          </div>
-          <RecentOrders />
+        <header className="pt-[calc(1.5rem+env(safe-area-inset-top))] pb-3">
+          <TicketStub
+            wordmark={
+              <h1>
+                <Wordmark className="text-3xl" />
+              </h1>
+            }
+            table={fill(dict.table, { n: table.number })}
+            action={<LangSwitch lang={lang} label={dict.language} />}
+          >
+            <RecentOrders />
+          </TicketStub>
+          <div className="mx-7 border-t-2 border-dashed border-harbor/40" />
         </header>
 
         <CategoryTabs
@@ -81,15 +82,15 @@ export default async function MenuPage({ params }: PageProps<"/t/[token]">) {
               key={group.slug}
               id={group.slug}
               aria-labelledby={`${group.slug}_title`}
-              className="pt-8"
+              className="pt-10"
             >
               <h2
                 id={`${group.slug}_title`}
-                className="font-serif text-4xl font-medium text-balance text-harbor italic"
+                className="font-serif text-5xl leading-none font-medium text-balance text-harbor italic"
               >
                 {group.name}
               </h2>
-              <ul className="mt-2 divide-y divide-line">
+              <ul className="mt-3 divide-y divide-line">
                 {group.products.map((product) => (
                   <ProductRow
                     key={product.id}

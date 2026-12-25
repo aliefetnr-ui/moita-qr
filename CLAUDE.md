@@ -109,18 +109,18 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 | `/` | Herkes | Kısa karşılama + personel bağlantıları (demo'da masa linkleri) |
 
 ### Müşteri menüsü (`/t/[token]`) — önce mobil (375px)
-- Üstte: Moita wordmark, sağda dil seçici (TR EN RU) ve "Masa 12".
+- Üstte biletin yeşil üst yarısı (`TicketStub`): beyaz wordmark, sağda dil seçici (TR EN RU), büyük serif "Masa 12", altında yarım daire delikler ve kesik çizgi. Sipariş gönderilince aynı parça, aynı yerde biletin tamamına dönüşür.
 - Kaydırdıkça aktif kategoriyi gösteren, yatay kayan yapışkan kategori sekmeleri.
-- Ürün satırı: ad (serif), sağda fiyat, altında kısa açıklama, sağda yuvarlak "+" düğmesi. Sepete girince "− 2 +" sayacına dönüşür. Stokta olmayan ürün üstü çizili ve "Şu an yok" yazılı, eklenemez. En az 3 puanı olan ürünlerde "★ 4.6 (12)".
-- Sepet doluyken altta sabit siyah çubuk: "Sepeti gör · 3 ürün   ₺545".
+- Ürün satırı: ad (serif), sağda fiyat, altında kısa açıklama, sağda soluk yeşil yuvarlak "+" düğmesi. Sepete girince koyu yeşil "− 2 +" sayacına dönüşür. Stokta olmayan ürün üstü çizili ve "Şu an yok" yazılı, eklenemez. En az 3 puanı olan ürünlerde "★ 4.6 (12)".
+- Sepet doluyken altta sabit siyah çubuk: "Sepeti gör · 3 ürün   ₺545". Müşteri adet değiştirince adet kısaca vurgulanır (sayfa açılırken değil).
 - Sepet alt panel (bottom sheet): satırlar + sayaç, not alanı ("yulaf sütü, şekersiz" gibi), toplam, "Siparişi gönder", altında "Ödeme kasada ya da masada alınır." Esc ve arka plana dokunma kapatır, açılınca odak panele gider.
 - Sepet ve son siparişler `localStorage`'da masa token'ına göre tutulur (try/catch ile; gizli modda hata vermesin). Daha önce sipariş verildiyse üstte "Siparişlerim · #42" bağlantısı.
 - Dil seçimi `moita_lang` çerezine yazılır; ilk girişte `Accept-Language`'den tahmin edilir; telefon TR/EN/RU dışında bir dildeyse İngilizce, dil bilgisi yoksa Türkçe açılır. Çeviri eksikse Türkçeye düşülür. `<html lang>` güncellenir.
 - Geçersiz token: "Bu QR kod geçerli değil…" mesajı (3 dilde).
 
 ### Sipariş bileti (`/t/[token]/o/[orderId]`)
-- Tasarımın akılda kalan tek öğesi bu: siparişi **sinema bileti** gibi göster. Yanlarda yarım daire delikler, ortada kesik çizgi (yırtma yeri). Üst kısımda wordmark ve büyük serif masa numarası; alt kısımda sipariş no, saat, ürünler, not, toplam.
-- Altında durum cümlesi ("Baristalar siparişini hazırlıyor.") ve 4 adımlı ilerleme çubuğu. "Hazır" adımı amber renkte.
+- Tasarımın akılda kalan tek öğesi bilet; menü onun üst yarısıyla açılır, burada tamamlanır. Siparişi **sinema bileti** gibi göster. Yanlarda yarım daire delikler, ortada kesik çizgi (yırtma yeri). Üst kısımda wordmark ve büyük serif masa numarası; alt kısımda sipariş no, saat, ürünler, not, toplam.
+- Altında durum cümlesi ("Baristalar siparişini hazırlıyor.") ve 4 adımlı ilerleme çubuğu. "Hazır" adımı amber renkte. Durum değişince yeni adım dolarak ilerler.
 - Durum `ready` veya `served` olunca değerlendirme formu: her ürün için 5 yıldız, "Moita'yı puanla" 5 yıldız (zorunlu), yorum (isteğe bağlı), "Değerlendirmeyi gönder". Gönderilince teşekkür mesajı. Sipariş başına bir kez.
 - İptal edilen siparişte açıklayıcı mesaj.
 
@@ -154,7 +154,7 @@ Hedef: sakin, net ve Moita'ya ait. Genel geçer "kafe şablonu" gibi durmasın.
   - Hata `#B3261E`
 - **Tipografi**: kategori başlıkları büyük, italik Cormorant (liman yeşili); ürün adları Cormorant semibold; geri kalan her şey Manrope. Fiyatlarda `tabular-nums`.
 - **Yerleşim**: kart yığını yok. Menü ince çizgilerle ayrılmış liste, sola hizalı. Tek yuvarlatma dili: düğmeler tam yuvarlak (pill), paneller büyük köşe.
-- **Kaçınılacaklar**: emoji, TÜMÜ BÜYÜK HARF etiketler, başlıklarda tek kelimeyi renklendirme, her kartta gölge, giriş animasyonları, gradyan süsler, düğme metninin sonuna "→".
+- **Kaçınılacaklar**: emoji, TÜMÜ BÜYÜK HARF etiketler, başlıklarda tek kelimeyi renklendirme, her kartta gölge, giriş animasyonları, gradyan süsler, düğme metninin sonuna "→". Hareket yalnızca müşterinin dokunuşuna ya da sipariş durumunun değişmesine tepki olarak kullanılır.
 - **Erişilebilirlik**: dokunma hedefleri en az 40px, görünür klavye odağı, `prefers-reduced-motion`'a uy, form alanlarında etiket, durum değişimlerinde `aria-live`, iPhone çentiği için `env(safe-area-inset-bottom)`.
 - **Metin dili**: sade, etken çatı, ne olacağını söyleyen düğmeler ("Siparişi gönder", "Değerlendirmeyi gönder"). Hata mesajı ne olduğunu ve ne yapılacağını söylesin, özür dilemesin.
 

@@ -37,7 +37,7 @@ export function OrderLive({
       <section aria-label={dict.progress} className="mt-7">
         <p
           aria-live="polite"
-          className="font-serif text-[1.625rem] leading-tight font-semibold text-balance"
+          className="font-serif text-[2.125rem] leading-[1.1] font-semibold text-balance"
         >
           {dict.statusText[status]}
         </p>
@@ -84,8 +84,12 @@ function Progress({
             className="text-[0.8125rem] text-muted aria-[current]:font-semibold aria-[current]:text-ink"
           >
             <span
-              className={`mb-2 block h-2 rounded-full ${reached ? color : "bg-line"}`}
-            />
+              className="mb-2 block h-2 overflow-hidden rounded-full bg-line"
+            >
+              <span
+                className={`block h-full origin-left rounded-full transition-transform duration-500 ease-out ${color} ${reached ? "scale-x-100" : "scale-x-0"}`}
+              />
+            </span>
             {dict.steps[step]}
           </li>
         );

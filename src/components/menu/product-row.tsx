@@ -26,11 +26,11 @@ export function ProductRow({
   const isAvailable = product.isAvailable;
 
   return (
-    <li className="py-3.5">
+    <li className="py-4">
       <div
         className={`flex items-baseline justify-between gap-4 ${isAvailable ? "" : "text-muted line-through"}`}
       >
-        <h3 className="min-w-0 font-serif text-[1.375rem] leading-tight font-semibold break-words">
+        <h3 className="min-w-0 font-serif text-2xl leading-tight font-semibold break-words">
           {name}
         </h3>
         <p className="shrink-0 font-medium tabular-nums">

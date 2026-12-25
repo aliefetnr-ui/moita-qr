@@ -47,7 +47,8 @@
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
-    ::after {
+    ::after,
+    ::backdrop {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -77,14 +78,62 @@
   }
 }
 
-/* Sepet paneli açılırken alttan gelir. */
 @layer components {
+  /*
+   * Sepet paneli alttan gelir, aşağı iner. Kapanırken artık modal sayılmadığı
+   * için konumu burada sabitlenir, yoksa inerken yerinden sıçrar.
+   */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    transform: translateY(100%);
+    transition:
+      transform 160ms ease-in,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+
+    &::backdrop {
+      opacity: 0;
+      transition:
+        opacity 160ms ease-in,
+        display 160ms allow-discrete,
+        overlay 160ms allow-discrete;
+    }
+
+    &:not([open]) {
+      pointer-events: none;
+    }
+  }
+
   .sheet[open] {
-    transition: transform 220ms ease-out;
+    transform: none;
+    transition-duration: 220ms;
+    transition-timing-function: ease-out;
+
+    &::backdrop {
+      opacity: 1;
+    }
 
     @starting-style {
       transform: translateY(100%);
+
+      &::backdrop {
+        opacity: 0;
+      }
     }
+  }
+
+  /* Sepet çubuğundaki adet değişince kısaca vurgulanır. */
+  .count-changed {
+    transform-origin: left;
+    animation: count-changed 320ms ease-out;
+  }
+}
+
+@keyframes count-changed {
+  35% {
+    transform: scale(1.18);
   }
 }
 

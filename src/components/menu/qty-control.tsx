@@ -6,24 +6,37 @@ import { LIMITS } from "@/lib/limits";
 import { useCart } from "./cart-provider";
 
 const BUTTON =
-  "flex size-11 shrink-0 items-center justify-center rounded-full touch-manipulation";
+  "flex size-11 shrink-0 items-center justify-center rounded-full touch-manipulation transition-transform active:scale-90";
 
-export function QtyControl({ id, name }: { id: number; name: string }) {
+/** Menüde seçilen ürün koyu yeşille ayrılır; sepette hepsi seçili olduğu için `isQuiet`. */
+export function QtyControl({
+  id,
+  name,
+  isQuiet = false,
+}: {
+  id: number;
+  name: string;
+  isQuiet?: boolean;
+}) {
   const { state, dict, changeQty } = useCart();
   const plusRef = useRef<HTMLButtonElement>(null);
   const qty = state.quantities[id] ?? 0;
   const isFull = qty >= LIMITS.qtyPerLine;
+  const isFilled = qty > 0 && !isQuiet;
+  const buttonColor = isFilled
+    ? "text-white hover:bg-white/15 focus-visible:outline-white focus-visible:-outline-offset-4"
+    : "text-harbor hover:bg-harbor/15";
 
   return (
     <div
-      className={`flex shrink-0 items-center rounded-full ${qty > 0 ? "bg-mist" : ""}`}
+      className={`flex shrink-0 items-center rounded-full ${isFilled ? "bg-harbor text-white" : "bg-mist"}`}
     >
       {qty > 0 ? (
         <>
           <button
             type="button"
             aria-label={fill(dict.remove, { name })}
-            className={`${BUTTON} text-harbor hover:bg-harbor/10`}
+            className={`${BUTTON} ${buttonColor}`}
             onClick={() => {
               // Son adet silinince bu düğme kaybolur, odak ortada kalmasın.
               if (qty === 1) plusRef.current?.focus();
@@ -42,7 +55,7 @@ export function QtyControl({ id, name }: { id: number; name: string }) {
         type="button"
         aria-label={fill(dict.add, { name })}
         aria-disabled={isFull}
-        className={`${BUTTON} bg-harbor text-white hover:bg-harbor/85 aria-disabled:opacity-40`}
+        className={`${BUTTON} ${buttonColor} aria-disabled:opacity-40`}
         onClick={() => {
           if (!isFull) changeQty({ id, name }, qty + 1);
         }}

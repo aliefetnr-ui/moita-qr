@@ -1,3 +1,4 @@
+import { TicketStub } from "@/components/ticket-stub";
 import { Wordmark } from "@/components/wordmark";
 import {
   fill,
@@ -23,12 +24,10 @@ export function Ticket({
 
   return (
     <article aria-labelledby="order-title">
-      <div className="ticket-top rounded-t-panel bg-harbor px-7 pt-6 pb-7 text-paper">
-        <Wordmark className="text-3xl" />
-        <p className="mt-6 font-serif text-6xl leading-none font-semibold">
-          {fill(dict.table, { n: order.tableNumber })}
-        </p>
-      </div>
+      <TicketStub
+        wordmark={<Wordmark className="text-3xl" />}
+        table={fill(dict.table, { n: order.tableNumber })}
+      />
 
       <div className="ticket-bottom rounded-b-panel bg-mist px-7 pb-7">
         <div className="border-t-2 border-dashed border-harbor/40 pt-6">

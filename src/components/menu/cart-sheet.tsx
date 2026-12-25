@@ -26,7 +26,8 @@ function errorMessage(
 }
 
 export function CartSheet() {
-  const { token, lang, dict, products, store, state, lines } = useCart();
+  const { token, lang, dict, products, store, state, lines, changeCount } =
+    useCart();
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -119,11 +120,16 @@ export function CartSheet() {
             type="button"
             aria-haspopup="dialog"
             onClick={open}
-            className="pointer-events-auto mx-auto flex min-h-14 w-full max-w-2xl items-center justify-between gap-4 rounded-full bg-ink px-6 text-white hover:bg-harbor"
+            className="pointer-events-auto mx-auto flex min-h-14 w-full max-w-2xl items-center justify-between gap-4 rounded-full bg-ink px-6 text-white transition-transform active:scale-[0.98] hover:bg-harbor"
           >
             <span>
               <span className="font-semibold">{dict.viewCart}</span> ·{" "}
-              {plural(dict.itemCount, count, lang)}
+              <span
+                key={changeCount}
+                className={`inline-block ${changeCount > 0 ? "count-changed" : ""}`}
+              >
+                {plural(dict.itemCount, count, lang)}
+              </span>
             </span>
             <span className="font-semibold tabular-nums">
               {formatPrice(total, lang)}
@@ -177,7 +183,7 @@ export function CartSheet() {
                         {formatPrice(line.priceKurus * line.qty, lang)}
                       </p>
                     </div>
-                    <QtyControl id={line.id} name={line.name} />
+                    <QtyControl id={line.id} name={line.name} isQuiet />
                   </li>
                 ))}
               </ul>
@@ -220,7 +226,7 @@ export function CartSheet() {
                 type="button"
                 aria-disabled={isPending}
                 onClick={send}
-                className="mt-4 min-h-14 w-full rounded-full bg-harbor px-6 text-lg font-semibold text-white hover:bg-harbor/90 aria-disabled:opacity-60"
+                className="mt-4 min-h-14 w-full rounded-full bg-harbor px-6 text-lg font-semibold text-white transition-transform active:scale-[0.98] hover:bg-harbor/90 aria-disabled:opacity-60"
               >
                 {isPending ? dict.submitting : dict.submit}
               </button>

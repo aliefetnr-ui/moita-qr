@@ -9,10 +9,10 @@ export function RecentOrders() {
   if (!latest) return null;
 
   const linkClass =
-    "inline-flex min-h-11 items-center text-harbor underline underline-offset-4 tabular-nums";
+    "inline-flex min-h-11 items-center underline underline-offset-4 tabular-nums";
 
   return (
-    <nav aria-label={dict.myOrders} className="mt-2 flex flex-wrap gap-x-4">
+    <nav aria-label={dict.myOrders} className="mt-3 -mb-3 flex flex-wrap gap-x-4">
       <Link
         href={`/t/${token}/o/${latest.id}`}
         prefetch={false}

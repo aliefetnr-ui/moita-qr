@@ -35,6 +35,8 @@ type CartContextValue = {
   store: CartStore;
   state: CartState;
   lines: CartLine[];
+  /** Müşteri adet değiştirdikçe artar; kayıtlı sepet yüklenince artmaz. */
+  changeCount: number;
   changeQty: (product: { id: number; name: string }, qty: number) => void;
 };
 
@@ -67,6 +69,7 @@ export function CartProvider({
     store.getState,
     getServerState,
   );
+  const [changeCount, setChangeCount] = useState(0);
   const [announcement, setAnnouncement] = useState("");
 
   const value = useMemo<CartContextValue>(
@@ -81,12 +84,14 @@ export function CartProvider({
         const qty = state.quantities[product.id];
         return qty && product.isAvailable ? [{ ...product, qty }] : [];
       }),
+      changeCount,
       changeQty(product, qty) {
+        setChangeCount((n) => n + 1);
         store.setQty(product.id, qty);
         setAnnouncement(fill(dict.inCart, { name: product.name, n: qty }));
       },
     }),
-    [token, lang, dict, products, store, state],
+    [token, lang, dict, products, store, state, changeCount],
   );
 
   return (
