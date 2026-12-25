@@ -56,6 +56,7 @@ Yönetici:
 - **Personel girişi**: Supabase Auth yerine iki şifre kullan: `STAFF_PASSCODE` (barista) ve `ADMIN_PASSCODE` (yönetici). Girişte `SESSION_SECRET` ile HMAC imzalı, `httpOnly`, `sameSite=lax`, üretimde `secure` bir çerez (16 saat) ver. Şifre karşılaştırmasında `timingSafeEqual` kullan. IP başına 10 dakikada 8 hatalı deneme sınırı koy ve her hatada kısa bir gecikme ekle. Yönetici şifresi barista ekranını da açar.
   - Hatalı denemeler `login_attempts` tablosunda tutulur (Vercel'de sunucu belleği kalıcı ve ortak değildir); demo'da bellekte. 24 saatten eski kayıtlar temizlenir.
   - Kabul edilen risk (v1): sınır IP başına olduğu için kafe Wi-Fi'sindeki biri yanlış şifre deneyerek baristanın yeni girişini 10 dakika kilitleyebilir. Açık oturumlar etkilenmez.
+- **Barista yetkisi**: sipariş durumunu değiştirir ve ürünün "var / şu an yok" anahtarını kullanır. Fiyat değiştirme, ürün/kategori ekleme, düzenleme ve silme, masa ve QR işlemleri, değerlendirmeler yalnızca yöneticidedir; barista oturumuyla gelen bu istekleri sunucu reddeder (`tests/http/permissions.test.ts`).
 - Her Server Action kendi içinde yetki kontrolü yapar (sayfa korunuyor diye action'ı korumasız bırakma).
 
 ### Demo modu

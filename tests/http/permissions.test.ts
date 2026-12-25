@@ -360,3 +360,45 @@ test("ürün anahtarını barista kullanabilir, müşteri kullanamaz", async () 
   await set(true, staff);
   assert.doesNotMatch(await menu(), soldOut);
 });
+
+test("barista yalnızca ürün anahtarını değiştirebilir", async () => {
+  const ip = "10.0.0.7";
+  const staff = sessionValue((await login("test-barista", ip)).cookie);
+  const admin = sessionValue((await login("test-yonetici", ip)).cookie);
+  const callAsStaff = (name: string, args: unknown[]) =>
+    callAction(actionNamed(name), JSON.stringify(args), {
+      headers: { Cookie: `${COOKIE}=${staff}` },
+    }).then((response) => response.text());
+
+  const original = await adminSnapshot(admin);
+  assert.match(await callAsStaff("setProductAvailability", [5, false]), /"ok"/);
+  assert.notEqual(await adminSnapshot(admin), original);
+  assert.match(await callAsStaff("setProductAvailability", [5, true]), /"ok"/);
+  assert.equal(await adminSnapshot(admin), original);
+
+  const category = { name: names, sort: 1 };
+  const forbidden: [string, string, unknown[]][] = [
+    ["fiyat değiştirme", "saveProduct", [5, { ...product, priceTL: "999" }]],
+    ["ürün ekleme", "saveProduct", [null, product]],
+    ["ürün silme", "deleteProduct", [5]],
+    ["kategori ekleme", "saveCategory", [null, category]],
+    ["kategori düzenleme", "saveCategory", [1, category]],
+    ["kategori silme", "deleteCategory", [1]],
+    ["masa sayısı", "setTableCount", [12]],
+    ["QR yenileme", "renewTableToken", [40]],
+  ];
+  for (const [label, name, args] of forbidden) {
+    assert.match(
+      await callAsStaff(name, args),
+      /"status":"unauthorized"/,
+      label,
+    );
+    assert.equal(await adminSnapshot(admin), original, label);
+  }
+  for (const path of ["/admin?sekme=masalar", "/admin/qr"]) {
+    const response = await fetch(origin + path, {
+      headers: { Cookie: `${COOKIE}=${staff}` },
+    });
+    assert.doesNotMatch(await response.text(), /demo-masa-|<svg/, path);
+  }
+});
