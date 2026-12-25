@@ -9,7 +9,7 @@ export function BackToMenu({ label }: { label: string }) {
   return (
     <Link
       href={`/t/${token}`}
-      className="mt-8 inline-flex min-h-12 items-center rounded-full bg-harbor px-6 font-semibold text-white hover:bg-harbor/90"
+      className="mt-8 inline-flex min-h-12 items-center rounded-full border border-harbor px-6 font-semibold text-harbor hover:bg-mist"
     >
       {label}
     </Link>

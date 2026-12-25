@@ -65,6 +65,8 @@ export function createMemoryStore(): Store {
   const tables: CafeTable[] = [];
   const orders: Order[] = [];
   const ratings: Rating[] = [];
+  /** `${tableId}:${clientKey}` → sipariş */
+  const ordersByKey = new Map<string, Order>();
 
   function uniqueSlug(name: string): string {
     const base = slugify(name);
@@ -133,6 +135,9 @@ export function createMemoryStore(): Store {
       const input = parsePlaceOrder(rawInput);
       const table = activeTable(input.token);
       if (!table) throw new AppError("INVALID_TABLE");
+      const key = `${table.id}:${input.clientKey}`;
+      const existing = ordersByKey.get(key);
+      if (existing) return structuredClone(existing);
 
       const openCount = orders.filter(
         (order) =>
@@ -176,7 +181,14 @@ export function createMemoryStore(): Store {
         items,
       };
       orders.push(order);
+      ordersByKey.set(key, order);
       return structuredClone(order);
+    },
+
+    async getOrderByClientKey(token, clientKey) {
+      const table = activeTable(token);
+      const order = table && ordersByKey.get(`${table.id}:${clientKey}`);
+      return structuredClone(order ?? null);
     },
 
     async getOrderForTable(token, orderId) {

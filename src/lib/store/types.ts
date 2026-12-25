@@ -23,8 +23,12 @@ export interface Store {
   getMenu(): Promise<Menu>;
   /** Geçersiz token veya kapalı masa için null. */
   getTableByToken(token: string): Promise<CafeTable | null>;
-  /** Fiyatlar menüden alınır; satışta olmayan ürünler siparişe girmez. */
+  /**
+   * Fiyatlar menüden alınır; satışta olmayan ürünler siparişe girmez.
+   * Aynı masadan aynı clientKey ikinci kez gelirse ilk sipariş döner.
+   */
   placeOrder(input: PlaceOrderInput): Promise<Order>;
+  getOrderByClientKey(token: string, clientKey: string): Promise<Order | null>;
   /** Sipariş o masaya ait değilse null. */
   getOrderForTable(token: string, orderId: string): Promise<Order | null>;
   getRatingForOrder(orderId: string): Promise<Rating | null>;

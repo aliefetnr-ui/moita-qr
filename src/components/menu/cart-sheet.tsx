@@ -62,11 +62,13 @@ export function CartSheet() {
       return;
     }
     setMessage("");
+    const clientKey = store.ensureClientKey();
     startTransition(async () => {
       let result: SubmitOrderResult;
       try {
         result = await submitOrder({
           token,
+          clientKey,
           note: state.note,
           items: lines.map(({ id, qty, priceKurus }) => ({
             productId: id,

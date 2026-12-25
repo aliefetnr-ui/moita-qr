@@ -43,9 +43,38 @@ const tr = {
   errorTable:
     "Bu QR kod artık geçerli değil. Masadaki kodu yeniden okut ya da kasaya söyle.",
   errorNetwork:
-    "Yanıt alınamadı. Bağlantını kontrol et. Siparişin ulaştı mı emin değilsen tekrar göndermeden önce kasaya sor.",
+    "Yanıt alınamadı. Bağlantını kontrol et ve sepetini değiştirmeden tekrar gönder. Siparişin iki kez oluşmaz.",
   errorUnknown:
     "Sipariş kaydedilemedi. Biraz sonra tekrar gönder ya da kasaya söyle.",
+  order: "Sipariş #{n}",
+  noteShort: "Not",
+  steps: {
+    new: "Alındı",
+    preparing: "Hazırlanıyor",
+    ready: "Hazır",
+    served: "Masanda",
+  },
+  statusText: {
+    new: "Siparişin baristalara ulaştı.",
+    preparing: "Baristalar siparişini hazırlıyor.",
+    ready: "Siparişin hazır, birazdan masanda.",
+    served: "Siparişin masanda. Afiyet olsun.",
+    cancelled:
+      "Bu sipariş iptal edildi. Nedenini kasaya sorabilir ya da menüden yeni sipariş verebilirsin.",
+  },
+  progress: "Sipariş durumu",
+  statusStale: "Bağlantı yok, durum güncel olmayabilir. Yeniden deniyoruz.",
+  ratingTitle: "Nasıl buldun?",
+  rateProducts: "İstersen içtiklerini ve yediklerini de puanla.",
+  rateCafe: "Moita'yı puanla",
+  required: "zorunlu",
+  stars: { one: "{n} yıldız", other: "{n} yıldız" } as PluralForms,
+  comment: "Yorumun (isteğe bağlı)",
+  submitRating: "Değerlendirmeyi gönder",
+  cafeScoreMissing: "Göndermek için Moita'ya yıldız ver.",
+  ratingThanks: "Teşekkürler, değerlendirmen bize ulaştı.",
+  errorRating:
+    "Değerlendirme kaydedilemedi. Bağlantını kontrol edip tekrar gönder.",
 };
 
 export type Dictionary = typeof tr;
@@ -85,9 +114,38 @@ const en: Dictionary = {
   errorTable:
     "This QR code is no longer valid. Scan the code on your table again, or tell the counter.",
   errorNetwork:
-    "No response. Check your connection. If you are not sure the order went through, ask at the counter before sending again.",
+    "No response. Check your connection and send again without changing your cart. Your order will not be placed twice.",
   errorUnknown:
     "The order was not saved. Send it again in a moment, or tell the counter.",
+  order: "Order #{n}",
+  noteShort: "Note",
+  steps: {
+    new: "Received",
+    preparing: "Preparing",
+    ready: "Ready",
+    served: "Served",
+  },
+  statusText: {
+    new: "Your order has reached the baristas.",
+    preparing: "The baristas are preparing your order.",
+    ready: "Your order is ready and will be at your table shortly.",
+    served: "Your order is at your table. Enjoy!",
+    cancelled:
+      "This order was cancelled. Ask at the counter why, or place a new order from the menu.",
+  },
+  progress: "Order status",
+  statusStale: "No connection, the status may be out of date. Trying again.",
+  ratingTitle: "How was it?",
+  rateProducts: "You can also rate what you had.",
+  rateCafe: "Rate Moita",
+  required: "required",
+  stars: { one: "{n} star", other: "{n} stars" },
+  comment: "Your comment (optional)",
+  submitRating: "Send rating",
+  cafeScoreMissing: "Give Moita a star rating to send.",
+  ratingThanks: "Thank you, we received your rating.",
+  errorRating:
+    "The rating was not saved. Check your connection and send it again.",
 };
 
 const ru: Dictionary = {
@@ -130,9 +188,43 @@ const ru: Dictionary = {
   errorTable:
     "Этот QR-код больше не действует. Отсканируйте код на столе ещё раз или скажите на кассе.",
   errorNetwork:
-    "Нет ответа. Проверьте соединение. Если не уверены, что заказ дошёл, спросите на кассе, прежде чем отправлять снова.",
+    "Нет ответа. Проверьте соединение и отправьте ещё раз, не меняя корзину. Заказ не задвоится.",
   errorUnknown:
     "Заказ не сохранён. Отправьте ещё раз чуть позже или скажите на кассе.",
+  order: "Заказ #{n}",
+  noteShort: "Комментарий",
+  steps: {
+    new: "Принят",
+    preparing: "Готовится",
+    ready: "Готов",
+    served: "На столе",
+  },
+  statusText: {
+    new: "Бариста получили ваш заказ.",
+    preparing: "Бариста готовят ваш заказ.",
+    ready: "Заказ готов, скоро он будет у вас на столе.",
+    served: "Заказ у вас на столе. Приятного аппетита!",
+    cancelled:
+      "Этот заказ отменён. Уточните причину на кассе или сделайте новый заказ в меню.",
+  },
+  progress: "Статус заказа",
+  statusStale: "Нет связи, статус мог устареть. Пробуем ещё раз.",
+  ratingTitle: "Как вам у нас?",
+  rateProducts: "Можно оценить и то, что вы заказали.",
+  rateCafe: "Оцените Moita",
+  required: "обязательно",
+  stars: {
+    one: "{n} звезда",
+    few: "{n} звезды",
+    many: "{n} звёзд",
+    other: "{n} звезды",
+  },
+  comment: "Ваш отзыв (по желанию)",
+  submitRating: "Отправить оценку",
+  cafeScoreMissing: "Чтобы отправить, поставьте оценку Moita.",
+  ratingThanks: "Спасибо, мы получили вашу оценку.",
+  errorRating:
+    "Оценка не сохранена. Проверьте соединение и отправьте ещё раз.",
 };
 
 const DICTIONARIES: Record<Lang, Dictionary> = { tr, en, ru };
@@ -174,16 +266,30 @@ export function formatAverage(average: number, lang: Lang): string {
   }).format(average);
 }
 
-/** Accept-Language başlığındaki en çok istenen desteklenen dil, yoksa Türkçe. */
+/** Kafenin saati; telefon başka bir saat diliminde olabilir. */
+export function formatTime(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(LOCALES[lang], {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Istanbul",
+  }).format(new Date(iso));
+}
+
+/**
+ * Accept-Language başlığındaki en çok istenen desteklenen dil.
+ * Yalnızca başka diller isteniyorsa İngilizce, dil bilgisi yoksa Türkçe.
+ */
 export function detectLang(acceptLanguage: string | null): Lang {
   let best: { lang: Lang; q: number } | null = null;
+  let wantsOther = false;
   for (const part of (acceptLanguage ?? "").split(",")) {
     const [tag = "", ...params] = part.trim().toLowerCase().split(";");
-    const lang = LANGS.find((candidate) => candidate === tag.split("-")[0]);
-    if (!lang) continue;
     const quality = params.find((param) => param.trim().startsWith("q="));
     const q = quality ? Number(quality.trim().slice(2)) : 1;
-    if (q > (best?.q ?? 0)) best = { lang, q };
+    if (!(q > 0)) continue;
+    const lang = LANGS.find((candidate) => candidate === tag.split("-")[0]);
+    if (!lang) wantsOther ||= /^[a-z]/.test(tag);
+    else if (q > (best?.q ?? 0)) best = { lang, q };
   }
-  return best?.lang ?? DEFAULT_LANG;
+  return best?.lang ?? (wantsOther ? "en" : DEFAULT_LANG);
 }

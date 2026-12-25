@@ -91,6 +91,8 @@ export type PlaceOrderInput = {
   items: OrderLineInput[];
   note: string;
   lang: Lang;
+  /** Aynı anahtarla gelen ikinci gönderim yeni sipariş açmaz. */
+  clientKey: string;
 };
 
 export type SubmitRatingInput = {

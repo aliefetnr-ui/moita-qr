@@ -9,6 +9,7 @@ import {
 import {
   detectLang,
   formatPrice,
+  formatTime,
   getDictionary,
   localize,
   plural,
@@ -19,7 +20,10 @@ test("dil Accept-Language başlığından tahmin edilir", () => {
   assert.equal(detectLang("ru-RU,ru;q=0.9,en;q=0.8"), "ru");
   assert.equal(detectLang("de-DE,de;q=0.9,en;q=0.7,tr;q=0.3"), "en");
   assert.equal(detectLang("en;q=0.2, tr;q=0.9"), "tr");
-  assert.equal(detectLang("de-DE"), "tr");
+  assert.equal(detectLang("de-DE"), "en");
+  assert.equal(detectLang("de-DE,tr;q=0.4"), "tr");
+  assert.equal(detectLang("*"), "tr");
+  assert.equal(detectLang(""), "tr");
   assert.equal(detectLang("en;q=0"), "tr");
   assert.equal(detectLang("en;q=abc"), "tr");
   assert.equal(detectLang(null), "tr");
@@ -39,6 +43,20 @@ test("fiyat ve çoğul biçimleri", () => {
   assert.equal(plural(ru, 3, "ru"), "3 позиции");
   assert.equal(plural(ru, 5, "ru"), "5 позиций");
   assert.equal(plural(ru, 21, "ru"), "21 позиция");
+});
+
+test("saat Türkiye saatiyle yazılır", () => {
+  assert.equal(formatTime("2026-07-01T21:05:00.000Z", "tr"), "00:05");
+});
+
+test("gönderim anahtarı sepet değişene kadar aynı kalır", () => {
+  const cart = createCartStore("demo-masa-2");
+  cart.setQty(1, 1);
+  const key = cart.ensureClientKey();
+  assert.match(key, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(cart.ensureClientKey(), key);
+  cart.setNote("buzsuz");
+  assert.notEqual(cart.ensureClientKey(), key);
 });
 
 test("sepet ile güncel menü karşılaştırılır", async () => {
@@ -70,7 +88,7 @@ test("bozuk localStorage verisi sepeti bozmaz", () => {
     parseCartState(
       '{"quantities":{"1":2,"2":99,"x":1,"3":"4"},"note":7,"orders":[{"id":"x","no":1},null]}',
     ),
-    { quantities: { 1: 2 }, note: "", orders: [] },
+    { quantities: { 1: 2 }, note: "", clientKey: null, orders: [] },
   );
 });
 
@@ -87,6 +105,7 @@ test("localStorage yokken sepet bellekte çalışır", () => {
   assert.deepEqual(cart.getState(), {
     quantities: {},
     note: "",
+    clientKey: null,
     orders: [{ id, no: 42 }],
   });
 });

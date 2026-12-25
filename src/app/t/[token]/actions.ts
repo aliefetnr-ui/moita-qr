@@ -9,6 +9,7 @@ import { parsePlaceOrder } from "@/lib/validation";
 
 export type SubmitOrderRequest = {
   token: string;
+  clientKey: string;
   note: string;
   /** Fiyat yalnızca "ekranda gördüğün fiyat hâlâ geçerli mi" kontrolü içindir. */
   items: { productId: number; qty: number; priceKurus: number }[];
@@ -27,11 +28,20 @@ export async function submitOrder(
     const lang = await getLang();
     const input = parsePlaceOrder({ ...request, lang });
     const store = getStore();
-    const [table, menu] = await Promise.all([
+    const [table, menu, existing] = await Promise.all([
       store.getTableByToken(input.token),
       store.getMenu(),
+      store.getOrderByClientKey(input.token, input.clientKey),
     ]);
     if (!table) throw new AppError("INVALID_TABLE");
+
+    // Önceki gönderim ulaşmış, yanıtı kaybolmuş.
+    if (existing) {
+      return {
+        status: "ok",
+        order: { id: existing.id, no: existing.orderNo },
+      };
+    }
 
     const changes = findCartChanges(menu.products, request.items);
     if (changes) {

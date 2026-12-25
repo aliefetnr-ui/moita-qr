@@ -59,9 +59,11 @@ export function isTableToken(value: unknown): value is string {
   return typeof value === "string" && TOKEN.test(value);
 }
 
-export function isOrderId(value: unknown): value is string {
+export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
+
+export const isOrderId = isUuid;
 
 export function isLang(value: unknown): value is Lang {
   return LANGS.some((lang) => lang === value);
@@ -93,11 +95,13 @@ export function parsePlaceOrder(value: unknown): PlaceOrderInput {
   const input = asRecord(value, "order");
   if (!isTableToken(input.token)) throw new AppError("INVALID_TABLE");
   if (!isLang(input.lang)) fail("lang");
+  if (!isUuid(input.clientKey)) fail("clientKey");
   return {
     token: input.token,
     items: parseOrderLines(input.items),
     note: parseText(input.note, LIMITS.noteLength, "note"),
     lang: input.lang,
+    clientKey: input.clientKey.toLowerCase(),
   };
 }
 

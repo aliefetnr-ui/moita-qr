@@ -75,13 +75,13 @@ Yönetici:
 - `categories`: slug (benzersiz), name_tr / name_en / name_ru, sort
 - `products`: category_id (silmede restrict), name_tr/en/ru, desc_tr/en/ru, price_kurus (>= 0), is_available, sort
 - `cafe_tables`: number (benzersiz), token (benzersiz, rastgele varsayılan), is_active
-- `orders`: id uuid, order_no (artan, müşteriye "#42" diye gösterilir), table_id, status (`new | preparing | ready | served | cancelled`), note, total_kurus, lang, created_at, updated_at (trigger ile)
+- `orders`: id uuid, order_no (artan, müşteriye "#42" diye gösterilir), table_id, status (`new | preparing | ready | served | cancelled`), note, total_kurus, lang, client_key uuid (çift gönderimi önler; (table_id, client_key) benzersiz), created_at, updated_at (trigger ile)
 - `order_items`: order_id (cascade), product_id (silmede set null), name_snapshot (Türkçe ad, barista Türkçe görür), unit_price_kurus, qty (1–20)
 - `ratings`: order_id (benzersiz, sipariş başına bir değerlendirme), table_id, cafe_score (1–5), comment
 - `product_ratings`: rating_id, product_id, score (1–5); (rating_id, product_id) benzersiz
 
 RPC fonksiyonları (`security invoker`, `set search_path = ''`, sadece service_role çalıştırabilir):
-- `place_order(p_token, p_items jsonb, p_note, p_lang)`: masayı token'dan bul, açık sipariş sınırını kontrol et, siparişi ve satırları tek işlemde oluştur. Fiyat ve ad `products`'tan alınır, sadece `is_available` ürünler. Hiç satır kalmazsa `EMPTY_ORDER` hatası.
+- `place_order(p_token, p_items jsonb, p_note, p_lang, p_client_key uuid)`: masayı token'dan bul, aynı masada bu `client_key` ile sipariş varsa yenisini açmadan onu döndür (sınır kontrolünden önce), açık sipariş sınırını kontrol et, siparişi ve satırları tek işlemde oluştur. Fiyat ve ad `products`'tan alınır, sadece `is_available` ürünler. Hiç satır kalmazsa `EMPTY_ORDER` hatası.
 - `product_rating_summary()`: ürün başına ortalama puan ve sayı.
 
 Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
@@ -104,7 +104,7 @@ Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
 - Sepet doluyken altta sabit siyah çubuk: "Sepeti gör · 3 ürün   ₺545".
 - Sepet alt panel (bottom sheet): satırlar + sayaç, not alanı ("yulaf sütü, şekersiz" gibi), toplam, "Siparişi gönder", altında "Ödeme kasada ya da masada alınır." Esc ve arka plana dokunma kapatır, açılınca odak panele gider.
 - Sepet ve son siparişler `localStorage`'da masa token'ına göre tutulur (try/catch ile; gizli modda hata vermesin). Daha önce sipariş verildiyse üstte "Siparişlerim · #42" bağlantısı.
-- Dil seçimi `moita_lang` çerezine yazılır; ilk girişte `Accept-Language`'den tahmin edilir. Çeviri eksikse Türkçeye düşülür. `<html lang>` güncellenir.
+- Dil seçimi `moita_lang` çerezine yazılır; ilk girişte `Accept-Language`'den tahmin edilir; telefon TR/EN/RU dışında bir dildeyse İngilizce, dil bilgisi yoksa Türkçe açılır. Çeviri eksikse Türkçeye düşülür. `<html lang>` güncellenir.
 - Geçersiz token: "Bu QR kod geçerli değil…" mesajı (3 dilde).
 
 ### Sipariş bileti (`/t/[token]/o/[orderId]`)

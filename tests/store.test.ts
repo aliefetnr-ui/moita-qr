@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { afterEach, test } from "node:test";
 import { getDataMode } from "../src/lib/env.ts";
 import type { AppErrorCode } from "../src/lib/errors.ts";
@@ -15,8 +16,12 @@ async function setup() {
   const [first, second] = products;
   const [category] = categories;
   assert.ok(first && second && category);
-  const order = (items: OrderLineInput[], note = "") =>
-    store.placeOrder({ token: TOKEN, items, note, lang: "ru" });
+  const order = (
+    items: OrderLineInput[],
+    note = "",
+    clientKey: string = randomUUID(),
+    token = TOKEN,
+  ) => store.placeOrder({ token, items, note, lang: "ru", clientKey });
   return { store, categories, products, first, second, category, order };
 }
 
@@ -79,6 +84,26 @@ test("sipariş sınırları", async () => {
   await assert.rejects(order([line]), code("TOO_MANY_OPEN_ORDERS"));
   await store.setOrderStatus(placed.id, "ready");
   await order([line]);
+});
+
+test("aynı gönderim anahtarı ikinci sipariş açmaz", async () => {
+  const { store, first, order } = await setup();
+  const line = { productId: first.id, qty: 1 };
+  const key = randomUUID();
+  const placed = await order([line], "", key);
+  for (let i = 0; i < 4; i++) await order([line]);
+  // Açık sipariş sınırı dolu ve ürün tükenmiş olsa da ilk sipariş döner.
+  await store.setProductAvailability(first.id, false);
+  assert.equal((await order([line], "", key.toUpperCase())).id, placed.id);
+  assert.equal((await store.listActiveOrders()).length, 5);
+  assert.equal((await store.getOrderByClientKey(TOKEN, key))?.id, placed.id);
+
+  // Anahtar masaya özeldir; başka masanın siparişini açığa çıkarmaz.
+  await store.setProductAvailability(first.id, true);
+  assert.equal(await store.getOrderByClientKey("demo-masa-6", key), null);
+  const other = await order([line], "", key, "demo-masa-6");
+  assert.notEqual(other.id, placed.id);
+  await assert.rejects(order([line], "", "abc"), code("INVALID_INPUT"));
 });
 
 test("başka masa siparişi göremez ve puanlayamaz", async () => {
