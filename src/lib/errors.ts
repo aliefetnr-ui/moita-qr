@@ -13,10 +13,13 @@ export type AppErrorCode =
 /** Beklenen hatalar. Kullanıcıya gösterilecek metni ekran, koda bakarak seçer. */
 export class AppError extends Error {
   readonly code: AppErrorCode;
+  /** INVALID_INPUT için hatalı alanın adı. */
+  readonly detail: string | undefined;
 
   constructor(code: AppErrorCode, detail?: string) {
     super(detail ? `${code}: ${detail}` : code);
     this.name = "AppError";
     this.code = code;
+    this.detail = detail;
   }
 }

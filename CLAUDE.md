@@ -19,6 +19,7 @@ Masalara yapıştırılan QR kodlar telefonla okutulunca müşteri şunları yap
 Baristalar telefon veya kasadaki tablette:
 1. Yeni siparişi sesli uyarıyla görür.
 2. Durumunu ilerletir: Hazırlamaya başla → Hazır → Servis edildi (ya da İptal).
+3. Biten ürünü "şu an yok" yapar. Fiyat ve menü düzenleme yalnızca yöneticidedir.
 
 Yönetici:
 1. Menüyü düzenler (kategori, ürün, 3 dilde ad/açıklama, fiyat, "şu an yok" anahtarı).
@@ -81,7 +82,7 @@ Yönetici:
 - `order_items`: order_id (cascade), product_id (silmede set null), name_snapshot (Türkçe ad, barista Türkçe görür), unit_price_kurus, qty (1–20)
 - `ratings`: order_id (benzersiz, sipariş başına bir değerlendirme), table_id, cafe_score (1–5), comment
 - `login_attempts`: ip, created_at; (ip, created_at) index'i. Diğer tablolar gibi RLS açık, anon/authenticated yetkisiz, service_role'e açık grant
-- `product_ratings`: rating_id, product_id, score (1–5); (rating_id, product_id) benzersiz
+- `product_ratings`: rating_id, product_id, score (1–5); (rating_id, product_id) benzersiz. Ürün silinince puanları da silinir (cascade); eski siparişler ve kafe puanları kalır
 
 RPC fonksiyonları (`security invoker`, `set search_path = ''`, sadece service_role çalıştırabilir):
 - `place_order(p_token, p_items jsonb, p_note, p_lang, p_client_key uuid)`: masayı token'dan bul, aynı masada bu `client_key` ile sipariş varsa yenisini açmadan onu döndür (sınır kontrolünden önce), açık sipariş sınırını kontrol et, siparişi ve satırları tek işlemde oluştur. Fiyat ve ad `products`'tan alınır, sadece `is_available` ürünler. Hiç satır kalmazsa `EMPTY_ORDER` hatası.
@@ -125,11 +126,12 @@ Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
 - "Ekran açık kalsın" düğmesi (Screen Wake Lock API, destekleniyorsa).
 - Bağlantı koparsa üstte "Bağlantı yok" uyarısı.
 - Altta katlanır liste: son 2 saatte servis edilen veya iptal edilenler, "Geri al" ile bir önceki duruma döner: servis edildi → hazır, iptal → yeni. İptalden dönen sipariş yeniden kuyruğa girer ama ses, başlık uyarısı ve çerçeve çıkmaz; yalnızca kartı görünür (`status = new` ve `updated_at <> created_at`).
+- Altta katlanır "Ürünler" bölümü: yalnızca "şu an yok / var" anahtarı.
 
 ### Yönetim (`/admin`)
 - **Menü**: kategori ekle/düzenle/sil (içinde ürün varsa silinmez ve nedeni yazılır); ürün ekle/düzenle/sil; TR/EN/RU ad ve açıklama alanları (TR zorunlu); fiyat TL olarak girilir, kuruşa çevrilir; sıra; tek dokunuşla "şu an yok / var" anahtarı (en sık kullanılacak işlem bu, listede doğrudan görünsün).
-- **Masalar**: masa sayısı (1–200) ayarı; liste (numara, aktif mi, QR bağlantısı); "QR'ı yenile"; "QR'ları yazdır" → `/admin/qr`.
-- **QR çıktısı**: A4'te sayfa başına 6–8 kart. Kartta wordmark, "Masa 12", QR, altında "Menü ve sipariş için okutun · Scan to order · Сканируйте, чтобы заказать". QR adresi için önce `SITE_URL` env, yoksa isteğin host'u. `@media print`'te düğmeler gizlensin.
+- **Masalar**: masa sayısı (1–200) ayarı (azaltınca fazla masalar silinmez, kapatılır); liste (numara, aktif mi, QR bağlantısı); "QR'ı yenile"; "QR'ları yazdır" → `/admin/qr`.
+- **QR çıktısı**: A4'te sayfa başına 6 kart. Kartta wordmark, "Masa 12", QR, altında "Menü ve sipariş için okutun · Scan to order · Сканируйте, чтобы заказать". QR adresi için önce `SITE_URL` env, yoksa isteğin host'u. `SITE_URL` boş ya da geçersizse veya adres yerel ağdaysa sayfa "bu QR'ları basma" diye uyarır. `@media print`'te düğmeler gizlensin.
 - **Değerlendirmeler**: kafe ortalaması ve toplam sayı, ürün ortalamaları (düşükten yükseğe sıralanabilir), son 100 değerlendirme (tarih, masa, sipariş no, yıldızlar, yorum).
 
 ## Tasarım

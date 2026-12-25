@@ -21,5 +21,12 @@ export default async function BaristaPage() {
       />
     );
   }
-  return <Board initial={await getBoard(getStore())} />;
+  const store = getStore();
+  const [board, menu] = await Promise.all([getBoard(store), store.getMenu()]);
+  const products = menu.categories.flatMap((category) =>
+    menu.products
+      .filter((product) => product.categoryId === category.id)
+      .map(({ id, name, isAvailable }) => ({ id, name: name.tr, isAvailable })),
+  );
+  return <Board initial={board} products={products} />;
 }

@@ -251,3 +251,112 @@ test("8 yanlış şifreden sonra o IP kilitlenir, açık oturum etkilenmez", asy
   assert.equal(board.status, 200);
   assert.ok((await login("test-barista", "10.0.0.3")).cookie);
 });
+
+const names = { tr: "Boş", en: "", ru: "" };
+const product = {
+  categoryId: 1,
+  name: names,
+  desc: { tr: "", en: "", ru: "" },
+  priceTL: "1",
+  isAvailable: true,
+  sort: 1,
+};
+
+/** Yönetici ekranlarının tamamı; menü ya da masalar değişirse metin de değişir. */
+async function adminSnapshot(cookie: string): Promise<string> {
+  const pages = await Promise.all(
+    ["/admin?sekme=menu", "/admin?sekme=masalar", "/admin/qr"].map((path) =>
+      fetch(origin + path, {
+        headers: { Cookie: `${COOKIE}=${cookie}` },
+      }).then((response) => response.text()),
+    ),
+  );
+  return pages.join("\n");
+}
+
+test("yönetim işlemleri yalnızca yönetici oturumuyla çalışır", async () => {
+  const ip = "10.0.0.4";
+  const staff = sessionValue((await login("test-barista", ip)).cookie);
+  const admin = sessionValue((await login("test-yonetici", ip)).cookie);
+  const call = (name: string, args: unknown[], cookie?: string) =>
+    callAction(actionNamed(name), JSON.stringify(args), {
+      headers: cookie ? { Cookie: `${COOKIE}=${cookie}` } : {},
+    }).then((response) => response.text());
+
+  assert.match(
+    await call("saveCategory", [null, { name: names, sort: 900 }], admin),
+    /"status":"ok"/,
+  );
+  const emptyId = Number(
+    /\\"id\\":(\d+),\\"slug\\":\\"bos\\"/.exec(await adminSnapshot(admin))?.[1],
+  );
+  assert.ok(emptyId, "yeni kategori bulunamadı");
+
+  // Hepsi geçerli istekler: yetki kontrolü olmasa veriyi gerçekten değiştirirlerdi.
+  const attempts: Record<string, unknown[]> = {
+    saveCategory: [1, { name: names, sort: 5 }],
+    deleteCategory: [emptyId],
+    saveProduct: [3, product],
+    deleteProduct: [28],
+    renewTableToken: [68],
+    setTableCount: [41],
+  };
+  const known = ["login", "logout", "setProductAvailability"];
+  const adminActions = actions
+    .filter((action) => action.page === "app/admin/page")
+    .map((action) => action.name)
+    .filter((name) => !known.includes(name));
+  // Yeni bir yönetim işlemi eklenirse bu teste de eklenmesi gerekir.
+  assert.deepEqual(adminActions.toSorted(), Object.keys(attempts).toSorted());
+
+  const before = await adminSnapshot(admin);
+  assert.equal(await adminSnapshot(admin), before, "anlık görüntü kararsız");
+  for (const [name, args] of Object.entries(attempts)) {
+    for (const cookie of [undefined, "admin", staff]) {
+      assert.match(await call(name, args, cookie), /"status":"unauthorized"/);
+      assert.equal(await adminSnapshot(admin), before, name);
+    }
+  }
+
+  let previous = before;
+  for (const [name, args] of Object.entries(attempts)) {
+    assert.match(await call(name, args, admin), /"status":"ok"/, name);
+    const current = await adminSnapshot(admin);
+    assert.notEqual(current, previous, name);
+    previous = current;
+  }
+});
+
+test("yönetim sayfaları barista oturumuna veri göstermez", async () => {
+  const staff = sessionValue((await login("test-barista", "10.0.0.5")).cookie);
+  for (const cookie of [undefined, staff]) {
+    for (const path of ["/admin", "/admin?sekme=masalar", "/admin/qr"]) {
+      const response = await fetch(origin + path, {
+        headers: cookie ? { Cookie: `${COOKIE}=${cookie}` } : {},
+      });
+      const text = await response.text();
+      assert.match(text, /Yönetici girişi/);
+      assert.doesNotMatch(text, /demo-masa-|<svg|priceKurus/);
+    }
+  }
+});
+
+test("ürün anahtarını barista kullanabilir, müşteri kullanamaz", async () => {
+  const ip = "10.0.0.6";
+  const staff = sessionValue((await login("test-barista", ip)).cookie);
+  const set = (isAvailable: boolean, cookie?: string) =>
+    callAction(
+      actionNamed("setProductAvailability"),
+      JSON.stringify([4, isAvailable]),
+      { headers: cookie ? { Cookie: `${COOKIE}=${cookie}` } : {} },
+    ).then((response) => response.text());
+  const menu = async () => (await fetch(`${origin}/t/${TOKEN}`)).text();
+  const soldOut = />Şu an yok</;
+
+  assert.match(await set(false), /"unauthorized"/);
+  assert.doesNotMatch(await menu(), soldOut);
+  assert.match(await set(false, staff), /"ok"/);
+  assert.match(await menu(), soldOut);
+  await set(true, staff);
+  assert.doesNotMatch(await menu(), soldOut);
+});

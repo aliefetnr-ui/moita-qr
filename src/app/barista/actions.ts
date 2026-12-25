@@ -1,11 +1,12 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { hasRole } from "@/lib/auth/current";
 import { toBoardOrder, type BoardOrder } from "@/lib/board";
 import { AppError, type AppErrorCode } from "@/lib/errors";
 import { getStore } from "@/lib/store";
 import type { StatusChange } from "@/lib/types";
-import { isOrderId, isOrderStatus } from "@/lib/validation";
+import { isOrderId, isOrderStatus, parseId } from "@/lib/validation";
 
 export type ChangeStatusResult =
   | { status: "ok"; order: BoardOrder }
@@ -33,5 +34,24 @@ export async function changeOrderStatus(
     if (error instanceof AppError) return { status: "error", code: error.code };
     console.error("Sipariş durumu değiştirilemedi", error);
     return { status: "error", code: "UNKNOWN" };
+  }
+}
+
+/** Barista da kullanabilir; menüdeki diğer değişiklikler yöneticiye özeldir. */
+export async function setProductAvailability(
+  productId: number,
+  isAvailable: boolean,
+): Promise<"ok" | "unauthorized" | "failed"> {
+  if (!(await hasRole("staff"))) return "unauthorized";
+  if (typeof isAvailable !== "boolean") return "failed";
+  try {
+    await getStore().setProductAvailability(parseId(productId), isAvailable);
+    refresh();
+    return "ok";
+  } catch (error) {
+    if (!(error instanceof AppError)) {
+      console.error("Ürün durumu değiştirilemedi", error);
+    }
+    return "failed";
   }
 }

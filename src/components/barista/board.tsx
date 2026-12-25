@@ -6,6 +6,10 @@ import { Wordmark } from "@/components/wordmark";
 import type { Board as BoardData, BoardOrder } from "@/lib/board";
 import { formatTime } from "@/lib/i18n";
 import type { OrderStatus } from "@/lib/types";
+import {
+  ProductAvailability,
+  type AvailabilityProduct,
+} from "./product-availability";
 import { OrderCard } from "./order-card";
 import { useBoard } from "./use-board";
 import { useNewOrderAlert, type SoundState } from "./use-new-order-alert";
@@ -44,7 +48,13 @@ function useServerNow(serverNow: number): number {
   return serverNow + (extra.from === serverNow ? extra.ms : 0);
 }
 
-export function Board({ initial }: { initial: BoardData }) {
+export function Board({
+  initial,
+  products,
+}: {
+  initial: BoardData;
+  products: AvailabilityProduct[];
+}) {
   const { board, pending, isOffline, error, change } = useBoard(initial);
   const { sound, toggleSound } = useNewOrderAlert(board);
   const wakeLock = useWakeLock();
@@ -130,6 +140,7 @@ export function Board({ initial }: { initial: BoardData }) {
         isPending={(id) => pending.has(id)}
         onChange={change}
       />
+      <ProductAvailability products={products} />
     </main>
   );
 }

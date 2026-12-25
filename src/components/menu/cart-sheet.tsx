@@ -141,7 +141,7 @@ export function CartSheet() {
         }}
         onClose={() => {
           // Sepet çubuğu kaybolduysa odağın döneceği yer kalmaz.
-          if (lines.length === 0) document.getElementById("menu")?.focus();
+          if (lines.length === 0) document.getElementById("menu_content")?.focus();
         }}
         className="sheet mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-panel bg-paper text-ink backdrop:bg-black/50"
       >

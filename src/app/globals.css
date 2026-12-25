@@ -56,6 +56,19 @@
   }
 }
 
+/* QR kartları: A4'te sayfa başına 2 x 3. */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
 

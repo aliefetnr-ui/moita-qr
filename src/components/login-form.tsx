@@ -16,10 +16,12 @@ const MESSAGES: Record<LoginState, string> = {
 
 export function LoginForm({
   title,
+  notice,
   demoPasscode,
   isConfigured,
 }: {
   title: string;
+  notice?: string;
   demoPasscode: string | null;
   isConfigured: boolean;
 }) {
@@ -34,6 +36,9 @@ export function LoginForm({
       <h1 className="mt-10 font-serif text-4xl font-medium text-harbor italic">
         {title}
       </h1>
+      <p role="status" className="not-empty:mt-4">
+        {notice}
+      </p>
       <form action={action} className="mt-6">
         <label className="block">
           <span className="text-sm font-semibold">Şifre</span>

@@ -75,16 +75,16 @@ export default async function MenuPage({ params }: PageProps<"/t/[token]">) {
           tabs={groups.map(({ slug, name }) => ({ slug, name }))}
         />
 
-        <main id="menu" tabIndex={-1} className="outline-none">
+        <main id="menu_content" tabIndex={-1} className="outline-none">
           {groups.map((group) => (
             <section
               key={group.slug}
               id={group.slug}
-              aria-labelledby={`${group.slug}-title`}
+              aria-labelledby={`${group.slug}_title`}
               className="pt-8"
             >
               <h2
-                id={`${group.slug}-title`}
+                id={`${group.slug}_title`}
                 className="font-serif text-4xl font-medium text-balance text-harbor italic"
               >
                 {group.name}

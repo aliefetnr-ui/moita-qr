@@ -2,6 +2,8 @@ import { LANGS, type Lang, type Localized } from "./types.ts";
 
 export const DEFAULT_LANG: Lang = "tr";
 
+const CAFE_TIME_ZONE = "Europe/Istanbul";
+
 const LOCALES: Record<Lang, string> = { tr: "tr-TR", en: "en-GB", ru: "ru-RU" };
 
 type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
@@ -266,12 +268,21 @@ export function formatAverage(average: number, lang: Lang): string {
   }).format(average);
 }
 
+/** Yönetim ekranları için: "25.12.2026 16:42" */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat(LOCALES.tr, {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: CAFE_TIME_ZONE,
+  }).format(new Date(iso));
+}
+
 /** Kafenin saati; telefon başka bir saat diliminde olabilir. */
 export function formatTime(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(LOCALES[lang], {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Europe/Istanbul",
+    timeZone: CAFE_TIME_ZONE,
   }).format(new Date(iso));
 }
 
