@@ -4,6 +4,7 @@ import { AppError } from "../errors.ts";
 import { LIMITS } from "../limits.ts";
 import { canTransition } from "../order-status.ts";
 import { SAMPLE_MENU } from "../sample-menu.ts";
+import { slugify } from "../slug.ts";
 import type {
   CafeTable,
   Category,
@@ -22,24 +23,6 @@ import {
 import type { Store } from "./types.ts";
 
 const DEMO_TABLE_COUNT = 40;
-
-const TURKISH_LETTERS: Record<string, string> = {
-  ç: "c",
-  ğ: "g",
-  ı: "i",
-  ö: "o",
-  ş: "s",
-  ü: "u",
-};
-
-function slugify(name: string): string {
-  const slug = name
-    .toLocaleLowerCase("tr")
-    .replace(/[çğıöşü]/g, (letter) => TURKISH_LETTERS[letter] ?? letter)
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return slug || "kategori";
-}
 
 function average(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;

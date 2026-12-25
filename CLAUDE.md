@@ -88,9 +88,13 @@ Yönetici:
 RPC fonksiyonları (`security invoker`, `set search_path = ''`, sadece service_role çalıştırabilir):
 - `place_order(p_token, p_items jsonb, p_note, p_lang, p_client_key uuid)`: masayı token'dan bul, aynı masada bu `client_key` ile sipariş varsa yenisini açmadan onu döndür (sınır kontrolünden önce), açık sipariş sınırını kontrol et, siparişi ve satırları tek işlemde oluştur. Fiyat ve ad `products`'tan alınır, sadece `is_available` ürünler. Hiç satır kalmazsa `EMPTY_ORDER` hatası.
 - `reserve_login_attempt(p_ip)`: 24 saatten eski kayıtları siler; son 10 dakikada bu IP'den 8 kayıt varsa null, yoksa yeni kayıt açıp kimliğini döndürür (sayma ve yazma aynı işlemde, IP başına kilitle). Doğru şifrede kayıt silinir.
+- `submit_rating(p_token, p_order_id, p_cafe_score, p_comment, p_products jsonb)`: siparişin masaya ait ve `ready`/`served` olduğunu denetler, kafe ve ürün puanlarını tek işlemde yazar.
+- `cafe_rating_summary()`: kafe ortalaması ve değerlendirme sayısı.
 - `product_rating_summary()`: ürün başına ortalama puan ve sayı.
 
 Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
+
+Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri ve başlangıç verisini denetler; SQL Editor'de migration ve seed'den sonra çalıştırılır.
 
 ## Sayfalar
 
