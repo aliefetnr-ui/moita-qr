@@ -47,13 +47,20 @@ export async function deleteCategory(id: number) {
   return asAdmin((store) => store.deleteCategory(parseId(id)));
 }
 
-export async function saveProduct(id: number | null, input: ProductFormInput) {
-  return asAdmin((store) => {
+/** `photo`: undefined değişmez, null kaldırır. */
+export async function saveProduct(
+  id: number | null,
+  input: ProductFormInput,
+  photo?: Blob | null,
+) {
+  return asAdmin(async (store) => {
     const { priceTL, ...rest } = input;
     const product = { ...rest, priceKurus: parsePriceTL(String(priceTL)) };
+    const bytes =
+      photo instanceof Blob ? new Uint8Array(await photo.arrayBuffer()) : photo;
     return id === null
-      ? store.createProduct(product)
-      : store.updateProduct(parseId(id), product);
+      ? store.createProduct(product, bytes)
+      : store.updateProduct(parseId(id), product, bytes);
   });
 }
 

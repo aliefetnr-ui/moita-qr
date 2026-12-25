@@ -59,6 +59,12 @@ Yönetici:
 - **Barista yetkisi**: sipariş durumunu değiştirir ve ürünün "var / şu an yok" anahtarını kullanır. Fiyat değiştirme, ürün/kategori ekleme, düzenleme ve silme, masa ve QR işlemleri, değerlendirmeler yalnızca yöneticidedir; barista oturumuyla gelen bu istekleri sunucu reddeder (`tests/http/permissions.test.ts`).
 - Her Server Action kendi içinde yetki kontrolü yapar (sayfa korunuyor diye action'ı korumasız bırakma).
 
+### Ürün fotoğrafları
+
+- Yalnızca yönetici, ürün düzenleme ekranından ekler, değiştirir, kaldırır. Tarayıcı fotoğrafı ortadan kare keser, 640 piksele küçültür ve JPEG yapar; sunucu JPEG olduğunu ve boyutunu (en fazla 500 KB) denetler.
+- Dosyalar Supabase Storage'da kapalı `urun-fotograflari` kovasındadır; sunucu yazar ve `/foto/{ad}` adresinden verir. Tarayıcı Supabase'e bağlanmaz. Demo'da bellekte tutulur.
+- Örnek fotoğraflar `public/ornek/` içindedir, hepsi CC0'dır (`kaynaklar.txt`). Açılıştan önce kafenin kendi fotoğraflarıyla değişecek.
+
 ### Demo modu
 
 `SUPABASE_URL` / `SUPABASE_SECRET_KEY` boşsa uygulama **bellek içi demo deposuyla** çalışsın. Böylece kullanıcı Supabase kurmadan `npm run dev` ile her şeyi deneyebilir.
@@ -78,7 +84,7 @@ Yönetici:
 Şemayı `supabase/migrations/` altında SQL dosyası olarak yaz (kullanıcı Supabase SQL Editor'de çalıştıracak). Kimlikler `bigint generated always as identity`, siparişler `uuid`. Para birimi **kuruş, integer** (`price_kurus`). Yabancı anahtarlara index koy.
 
 - `categories`: slug (benzersiz), name_tr / name_en / name_ru, sort
-- `products`: category_id (silmede restrict), name_tr/en/ru, desc_tr/en/ru, price_kurus (>= 0), is_available, sort
+- `products`: category_id (silmede restrict), name_tr/en/ru, desc_tr/en/ru, price_kurus (>= 0), is_available, sort, image_path (`ornek/ad.jpg` ya da yüklenen dosyanın adı; boş olabilir)
 - `cafe_tables`: number (benzersiz), token (benzersiz, rastgele varsayılan), is_active
 - `orders`: id uuid, order_no (artan, müşteriye "#42" diye gösterilir), table_id, status (`new | preparing | ready | served | cancelled`), note, total_kurus, lang, client_key uuid (çift gönderimi önler; (table_id, client_key) benzersiz), created_at, updated_at (trigger ile)
 - `order_items`: order_id (cascade), product_id (silmede set null), name_snapshot (Türkçe ad, barista Türkçe görür), unit_price_kurus, qty (1–20)
@@ -106,12 +112,12 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 | `/barista` | Barista | Şifre girişi → canlı sipariş panosu |
 | `/admin` | Yönetici | Sekmeler: Menü, Masalar, Değerlendirmeler |
 | `/admin/qr` | Yönetici | 40 masanın QR kartları, A4'e yazdırmaya hazır |
-| `/` | Herkes | Kısa karşılama + personel bağlantıları (demo'da masa linkleri) |
+| `/` | Herkes | Liman yeşili zemin, büyük wordmark, mekân fotoğrafı, kısa karşılama, adres, "Yol tarifi al" ve Instagram, en altta personel bağlantıları (demo'da masa linkleri) |
 
 ### Müşteri menüsü (`/t/[token]`) — önce mobil (375px)
 - Üstte biletin yeşil üst yarısı (`TicketStub`): beyaz wordmark, sağda dil seçici (TR EN RU), büyük serif "Masa 12", altında yarım daire delikler ve kesik çizgi. Sipariş gönderilince aynı parça, aynı yerde biletin tamamına dönüşür.
 - Kaydırdıkça aktif kategoriyi gösteren, yatay kayan yapışkan kategori sekmeleri.
-- Ürün satırı: ad (serif), sağda fiyat, altında kısa açıklama, sağda soluk yeşil yuvarlak "+" düğmesi. Sepete girince koyu yeşil "− 2 +" sayacına dönüşür. Stokta olmayan ürün üstü çizili ve "Şu an yok" yazılı, eklenemez. En az 3 puanı olan ürünlerde "★ 4.6 (12)".
+- Her kategori kendi renginde, ekranın enini kaplayan bir bölümdür. Ürün satırı: solda kare fotoğraf (yoksa beyaz zeminde fincan ya da pasta çizimi), ad (serif), kısa açıklama, fiyat; sağda beyaz yuvarlak "+" düğmesi. Sepete girince kategorinin koyu tonunda dikey sayaca dönüşür, "+" yerinden oynamaz. Stokta olmayan ürün üstü çizili ve "Şu an yok" yazılı, eklenemez. En az 3 puanı olan ürünlerde "★ 4.6 (12)".
 - Sepet doluyken altta sabit siyah çubuk: "Sepeti gör · 3 ürün   ₺545". Müşteri adet değiştirince adet kısaca vurgulanır (sayfa açılırken değil).
 - Sepet alt panel (bottom sheet): satırlar + sayaç, not alanı ("yulaf sütü, şekersiz" gibi), toplam, "Siparişi gönder", altında "Ödeme kasada ya da masada alınır." Esc ve arka plana dokunma kapatır, açılınca odak panele gider.
 - Sepet ve son siparişler `localStorage`'da masa token'ına göre tutulur (try/catch ile; gizli modda hata vermesin). Daha önce sipariş verildiyse üstte "Siparişlerim · #42" bağlantısı.
@@ -142,17 +148,18 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 
 ## Tasarım
 
-Hedef: sakin, net ve Moita'ya ait. Genel geçer "kafe şablonu" gibi durmasın.
+Hedef: canlı, net ve Moita'ya ait (kullanıcı 25.12.2026'da canlı renkli seçeneği seçti). Genel geçer "kafe şablonu" gibi durmasın.
 
 - **Renkler**
   - Kağıt `#F1F4F2` (serin, hafif yeşilimsi beyaz; krem DEĞİL)
   - Mürekkep `#000000` (logodaki saf siyah)
-  - Liman yeşili `#0E5A54` (vurgu ve ana düğmeler; kafenin iç duvarındaki yeşilden)
-  - Soluk yeşil `#D7E6E2`
+  - Liman yeşili `#006B5E` (vurgu ve ana düğmeler; kafenin iç duvarındaki yeşilden)
+  - Soluk yeşil `#BFE9DC`
+  - Kategori renkleri (`.tone-0` … `.tone-4`, menüdeki sıraya göre; koyu ton başlık ve sayaç, açık ton bölümün zemini): nane `#00574D`/`#A9E2D2`, leylak `#4A3590`/`#D6CCF7`, gök mavisi `#07507F`/`#A5D8F6`, limon yeşili `#485700`/`#DBEA94`, mercan `#8F2414`/`#FFC0AE`
   - Gri metin `#56645F`, çizgi `#D3DAD6`
   - Sinema amberi `#E8A93A` (sadece "Hazır" durumu, yıldızlar ve not vurgusu)
   - Hata `#B3261E`
-- **Tipografi**: kategori başlıkları büyük, italik Cormorant (liman yeşili); ürün adları Cormorant semibold; geri kalan her şey Manrope. Fiyatlarda `tabular-nums`.
+- **Tipografi**: kategori başlıkları büyük, italik Cormorant (kategorinin koyu tonu); ürün adları Cormorant semibold; geri kalan her şey Manrope. Fiyatlarda `tabular-nums`.
 - **Yerleşim**: kart yığını yok. Menü ince çizgilerle ayrılmış liste, sola hizalı. Tek yuvarlatma dili: düğmeler tam yuvarlak (pill), paneller büyük köşe.
 - **Kaçınılacaklar**: emoji, TÜMÜ BÜYÜK HARF etiketler, başlıklarda tek kelimeyi renklendirme, her kartta gölge, giriş animasyonları, gradyan süsler, düğme metninin sonuna "→". Hareket yalnızca müşterinin dokunuşuna ya da sipariş durumunun değişmesine tepki olarak kullanılır.
 - **Erişilebilirlik**: dokunma hedefleri en az 40px, görünür klavye odağı, `prefers-reduced-motion`'a uy, form alanlarında etiket, durum değişimlerinde `aria-live`, iPhone çentiği için `env(safe-area-inset-bottom)`.
@@ -233,12 +240,13 @@ Proje klasöründe `.claude/skills/` altında kurulu:
 
 ## Kapsam dışı (v1)
 
-Online ödeme, fiş yazıcı, garson çağırma, ürün seçenekleri/ekstralar (yulaf sütü +₺, ekstra shot; şimdilik sipariş notuyla), ürün fotoğrafları, müşteri hesabı, raporlama/ciro ekranı. Bunlar istenirse sonraki sürüm.
+Online ödeme, fiş yazıcı, garson çağırma, ürün seçenekleri/ekstralar (yulaf sütü +₺, ekstra shot; şimdilik sipariş notuyla), müşteri hesabı, raporlama/ciro ekranı. Bunlar istenirse sonraki sürüm.
 
 ## Kullanıcıdan beklenenler (açık konular)
 
 - Gerçek menü ve fiyatlar (yönetim panelinden girilecek)
 - Kesin masa sayısı (şimdilik 40)
 - Alan adı (QR'lar basılmadan önce `SITE_URL` kesinleşmeli; sonradan değişirse QR'lar yeniden basılır)
+- Ürün ve mekân fotoğrafları (şimdilik örnek), haritadaki kesin konum (şimdilik "Yol tarifi al" mahalleyi açar)
 - Logo dosyası (SVG ya da yüksek çözünürlüklü PNG), gelirse wordmark yerine kullanılır
 - Supabase projesi ve Vercel hesabı

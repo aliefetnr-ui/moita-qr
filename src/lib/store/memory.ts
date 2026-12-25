@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { AppError } from "../errors.ts";
 import { LIMITS } from "../limits.ts";
 import { canTransition } from "../order-status.ts";
-import { SAMPLE_MENU } from "../sample-menu.ts";
+import { SAMPLE_MENU, SAMPLE_PHOTOS } from "../sample-menu.ts";
 import { slugify } from "../slug.ts";
 import type {
   CafeTable,
@@ -15,6 +15,7 @@ import type {
 } from "../types.ts";
 import {
   parseCategoryInput,
+  parsePhoto,
   parsePlaceOrder,
   parseProductInput,
   parseSubmitRating,
@@ -50,6 +51,7 @@ export function createMemoryStore(): Store {
   const ratings: Rating[] = [];
   /** `${tableId}:${clientKey}` → sipariş */
   const ordersByKey = new Map<string, Order>();
+  const photos = new Map<string, Uint8Array>();
   let loginAttempts: { id: number; ip: string; at: number }[] = [];
 
   function uniqueSlug(name: string): string {
@@ -59,6 +61,12 @@ export function createMemoryStore(): Store {
       slug = `${base}-${n}`;
     }
     return slug;
+  }
+
+  function savePhoto(bytes: Uint8Array): string {
+    const name = `${randomBytes(12).toString("hex")}.jpg`;
+    photos.set(name, bytes);
+    return name;
   }
 
   function addTable(number: number) {
@@ -97,6 +105,7 @@ export function createMemoryStore(): Store {
         priceKurus: product.priceTL * 100,
         isAvailable: true,
         sort: (productIndex + 1) * 10,
+        imagePath: SAMPLE_PHOTOS[product.name.tr] ?? null,
       });
     });
   });
@@ -286,18 +295,29 @@ export function createMemoryStore(): Store {
       categories.splice(categories.indexOf(category), 1);
     },
 
-    async createProduct(rawInput) {
+    async createProduct(rawInput, rawPhoto) {
       const input = parseProductInput(rawInput);
+      const photo = parsePhoto(rawPhoto);
       find(categories, input.categoryId);
-      const product: Product = { id: nextId(), ...input };
+      const product: Product = {
+        id: nextId(),
+        ...input,
+        imagePath: photo ? savePhoto(photo) : null,
+      };
       products.push(product);
       return structuredClone(product);
     },
 
-    async updateProduct(id, rawInput) {
+    async updateProduct(id, rawInput, rawPhoto) {
       const input = parseProductInput(rawInput);
+      const photo = parsePhoto(rawPhoto);
       find(categories, input.categoryId);
-      return structuredClone(Object.assign(find(products, id), input));
+      const product = Object.assign(find(products, id), input);
+      if (photo !== undefined) {
+        photos.delete(product.imagePath ?? "");
+        product.imagePath = photo && savePhoto(photo);
+      }
+      return structuredClone(product);
     },
 
     async setProductAvailability(id, isAvailable) {
@@ -307,7 +327,9 @@ export function createMemoryStore(): Store {
     },
 
     async deleteProduct(id) {
-      products.splice(products.indexOf(find(products, id)), 1);
+      const product = find(products, id);
+      products.splice(products.indexOf(product), 1);
+      photos.delete(product.imagePath ?? "");
       for (const order of orders) {
         for (const item of order.items) {
           if (item.productId === id) item.productId = null;
@@ -316,6 +338,10 @@ export function createMemoryStore(): Store {
       for (const rating of ratings) {
         rating.products = rating.products.filter((p) => p.productId !== id);
       }
+    },
+
+    async getPhoto(name) {
+      return photos.get(name) ?? null;
     },
 
     async listTables() {

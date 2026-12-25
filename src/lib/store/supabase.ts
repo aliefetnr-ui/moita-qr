@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createClient, type PostgrestError } from "@supabase/supabase-js";
 import { AppError, type AppErrorCode } from "../errors.ts";
 import { canTransition } from "../order-status.ts";
+import { isUploadedPhoto } from "../photo.ts";
 import { slugify } from "../slug.ts";
 import type {
   CafeRatingSummary,
@@ -19,6 +20,7 @@ import type {
 } from "../types.ts";
 import {
   parseCategoryInput,
+  parsePhoto,
   parsePlaceOrder,
   parseProductInput,
   parseSubmitRating,
@@ -47,6 +49,7 @@ type ProductRow = {
   price_kurus: number;
   is_available: boolean;
   sort: number;
+  image_path: string | null;
 };
 
 type TableRow = {
@@ -92,6 +95,8 @@ const ORDER_COLUMNS =
 const RATING_COLUMNS =
   "id, order_id, cafe_score, comment, created_at, orders!inner(order_no), cafe_tables!inner(number), product_ratings(product_id, score)";
 
+const PHOTO_BUCKET = "urun-fotograflari";
+
 const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
 /** Postgres 18, "on delete restrict" engelini ayrı bir kodla bildirir. */
@@ -131,6 +136,7 @@ function toProduct(row: ProductRow): Product {
     priceKurus: row.price_kurus,
     isAvailable: row.is_available,
     sort: row.sort,
+    imagePath: row.image_path,
   };
 }
 
@@ -255,6 +261,39 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
         .maybeSingle(),
     );
     return row && toRating(row);
+  }
+
+  const photos = db.storage.from(PHOTO_BUCKET);
+
+  async function savePhoto(bytes: Uint8Array): Promise<string> {
+    const name = `${randomBytes(12).toString("hex")}.jpg`;
+    const { error } = await photos.upload(name, bytes, {
+      contentType: "image/jpeg",
+    });
+    if (error) throw new Error("Fotoğraf yüklenemedi", { cause: error });
+    return name;
+  }
+
+  /** Dosya silinemezse iş yarıda kalmaz; menüde görünmeyen bir dosya artar. */
+  async function removePhoto(path: string | null | undefined) {
+    if (!path || !isUploadedPhoto(path)) return;
+    const { error } = await photos.remove([path]);
+    if (error) console.error("Eski fotoğraf silinemedi", error);
+  }
+
+  /** Önce dosya, sonra satır yazılır; satır yazılamazsa dosya geri alınır. */
+  async function writeProduct(
+    photo: Uint8Array | null | undefined,
+    write: (image: { image_path?: string | null }) => Promise<Product>,
+  ): Promise<Product> {
+    if (!photo) return write(photo === null ? { image_path: null } : {});
+    const name = await savePhoto(photo);
+    try {
+      return await write({ image_path: name });
+    } catch (error) {
+      await removePhoto(name);
+      throw error;
+    }
   }
 
   return {
@@ -434,29 +473,48 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       unwrapRow(result);
     },
 
-    async createProduct(rawInput) {
-      const result = await db
-        .from("products")
-        .insert(fromProduct(parseProductInput(rawInput)))
-        .select()
-        .single();
-      if (result.error?.code === FOREIGN_KEY_VIOLATION) {
-        throw new AppError("NOT_FOUND");
-      }
-      return toProduct(unwrap<ProductRow>(result));
+    async createProduct(rawInput, rawPhoto) {
+      const input = parseProductInput(rawInput);
+      return writeProduct(parsePhoto(rawPhoto), async (image) => {
+        const result = await db
+          .from("products")
+          .insert({ ...fromProduct(input), ...image })
+          .select()
+          .single();
+        if (result.error?.code === FOREIGN_KEY_VIOLATION) {
+          throw new AppError("NOT_FOUND");
+        }
+        return toProduct(unwrap<ProductRow>(result));
+      });
     },
 
-    async updateProduct(id, rawInput) {
-      const result = await db
-        .from("products")
-        .update(fromProduct(parseProductInput(rawInput)))
-        .eq("id", id)
-        .select()
-        .maybeSingle();
-      if (result.error?.code === FOREIGN_KEY_VIOLATION) {
-        throw new AppError("NOT_FOUND");
-      }
-      return toProduct(unwrapRow<ProductRow>(result));
+    async updateProduct(id, rawInput, rawPhoto) {
+      const input = parseProductInput(rawInput);
+      const photo = parsePhoto(rawPhoto);
+      const old =
+        photo === undefined
+          ? null
+          : unwrapRow<{ image_path: string | null }>(
+              await db
+                .from("products")
+                .select("image_path")
+                .eq("id", id)
+                .maybeSingle(),
+            );
+      const product = await writeProduct(photo, async (image) => {
+        const result = await db
+          .from("products")
+          .update({ ...fromProduct(input), ...image })
+          .eq("id", id)
+          .select()
+          .maybeSingle();
+        if (result.error?.code === FOREIGN_KEY_VIOLATION) {
+          throw new AppError("NOT_FOUND");
+        }
+        return toProduct(unwrapRow<ProductRow>(result));
+      });
+      await removePhoto(old?.image_path);
+      return product;
     },
 
     async setProductAvailability(id, isAvailable) {
@@ -473,9 +531,17 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
     },
 
     async deleteProduct(id) {
-      unwrapRow(
+      const row = unwrapRow<ProductRow>(
         await db.from("products").delete().eq("id", id).select().maybeSingle(),
       );
+      await removePhoto(row.image_path);
+    },
+
+    async getPhoto(name) {
+      const { data, error } = await photos.download(name);
+      if (data) return new Uint8Array(await data.arrayBuffer());
+      console.error("Fotoğraf okunamadı", error);
+      return null;
     },
 
     listTables,

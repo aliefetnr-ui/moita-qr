@@ -6,9 +6,12 @@ import { LIMITS } from "@/lib/limits";
 import { useCart } from "./cart-provider";
 
 const BUTTON =
-  "flex size-11 shrink-0 items-center justify-center rounded-full touch-manipulation transition-transform active:scale-90";
+  "flex h-10 w-11 shrink-0 items-center justify-center rounded-full touch-manipulation transition-transform active:scale-90";
 
-/** Menüde seçilen ürün koyu yeşille ayrılır; sepette hepsi seçili olduğu için `isQuiet`. */
+/**
+ * Menüde dikeydir ve "+" hep aynı yerde kalır; art arda dokunan müşteri adet
+ * yazısına basmaz. Sepette hepsi seçili olduğu için yatay ve soluktur (`isQuiet`).
+ */
 export function QtyControl({
   id,
   name,
@@ -25,11 +28,11 @@ export function QtyControl({
   const isFilled = qty > 0 && !isQuiet;
   const buttonColor = isFilled
     ? "text-white hover:bg-white/15 focus-visible:outline-white focus-visible:-outline-offset-4"
-    : "text-harbor hover:bg-harbor/15";
+    : "text-(--tone) hover:bg-(--tone)/15";
 
   return (
     <div
-      className={`flex shrink-0 items-center rounded-full ${isFilled ? "bg-harbor text-white" : "bg-mist"}`}
+      className={`flex shrink-0 items-center rounded-full ${isQuiet ? "bg-mist py-0.5" : `flex-col-reverse self-start py-0.5 ${isFilled ? "bg-(--tone) text-white" : "bg-white"}`}`}
     >
       {qty > 0 ? (
         <>
@@ -45,7 +48,7 @@ export function QtyControl({
           >
             <Icon path="M5 12h14" />
           </button>
-          <span className="min-w-7 text-center font-semibold tabular-nums">
+          <span className="min-w-7 text-center leading-5 font-semibold tabular-nums">
             {qty}
           </span>
         </>

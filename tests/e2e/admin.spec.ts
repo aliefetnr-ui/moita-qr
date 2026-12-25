@@ -63,6 +63,46 @@ test("menü düzenleme müşteri ekranına yansır", async ({ open }) => {
   await expect(admin.getByRole("heading", { name: "Kahvaltı" })).toHaveCount(0);
 });
 
+test("ürün fotoğrafı eklenir, menüde görünür, kaldırılır", async ({ open }) => {
+  const admin = await open("/admin");
+  await login(admin, ADMIN_PASSCODE);
+  const guest = await open("/t/demo-masa-5");
+  const dialog = admin.getByRole("dialog");
+  const edit = admin.getByRole("button", { name: "Düzenle: Mocha", exact: true });
+  const input = dialog.locator("input[type=file]");
+  const photo = guest
+    .getByRole("listitem")
+    .filter({ has: guest.getByRole("heading", { name: "Mocha" }) })
+    .locator("img");
+  await expect(photo).toHaveCount(0);
+
+  await edit.click();
+  await input.setInputFiles({
+    name: "bozuk.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("fotoğraf değil"),
+  });
+  await expect(dialog.getByText("Bu dosya açılamadı.")).toBeVisible();
+  await input.setInputFiles("public/ornek/mekan.jpg");
+  await expect(dialog.getByRole("img", { name: "Yeni fotoğraf" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Kaydet" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await guest.reload();
+  await expect(photo).toHaveAttribute("src", /^\/foto\/[0-9a-f]{24}\.jpg$/);
+  await photo.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(640);
+
+  await edit.click();
+  await dialog.getByRole("button", { name: "Fotoğrafı kaldır" }).click();
+  await dialog.getByRole("button", { name: "Kaydet" }).click();
+  await expect(dialog).toHaveCount(0);
+  await guest.reload();
+  await expect(photo).toHaveCount(0);
+});
+
 test("masa sayısı ve QR yenileme", async ({ open, store }) => {
   await placeOrder(store, 40, ["Çay"]);
   const page = await open("/admin?sekme=masalar");

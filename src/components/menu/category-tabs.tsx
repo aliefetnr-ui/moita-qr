@@ -66,11 +66,11 @@ export function CategoryTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
   return (
     <nav
       aria-label={label}
-      className="sticky top-0 z-10 -mx-5 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"
+      className="sticky top-0 z-10 border-b border-line bg-paper pt-[env(safe-area-inset-top)]"
     >
       <ul
         ref={listRef}
-        className="no-scrollbar relative flex gap-6 overflow-x-auto scroll-smooth px-5"
+        className="no-scrollbar relative mx-auto flex max-w-2xl gap-6 overflow-x-auto scroll-smooth px-5"
       >
         {tabs.map(({ slug, name }) => (
           <li key={slug} className="shrink-0">
@@ -81,7 +81,7 @@ export function CategoryTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
                 pickedRef.current = true;
                 setActive(slug);
               }}
-              className="flex min-h-12 items-center border-b-2 border-transparent text-muted outline-offset-[-3px] hover:text-ink aria-[current]:border-harbor aria-[current]:font-semibold aria-[current]:text-ink"
+              className="flex min-h-12 items-center border-b-3 border-transparent text-muted outline-offset-[-3px] hover:text-ink aria-[current]:border-harbor aria-[current]:font-semibold aria-[current]:text-ink"
             >
               {name}
             </a>

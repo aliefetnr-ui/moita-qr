@@ -8,8 +8,8 @@
 @theme {
   --color-paper: #f1f4f2;
   --color-ink: #000000;
-  --color-harbor: #0e5a54;
-  --color-mist: #d7e6e2;
+  --color-harbor: #006b5e;
+  --color-mist: #bfe9dc;
   --color-muted: #56645f;
   --color-line: #d3dad6;
   /* Sadece "Hazır" durumu, yıldızlar ve not vurgusu */
@@ -23,12 +23,17 @@
   html {
     scroll-behavior: smooth;
     /* Klavyeyle gezerken odak, yapışkan sekmelerin ve sepet çubuğunun altında kalmasın. */
-    scroll-padding-block: 4rem 6rem;
+    scroll-padding-block: calc(3rem + 1px + env(safe-area-inset-top)) 6rem;
     -webkit-tap-highlight-color: transparent;
   }
 
   html:has(dialog[open]) {
     overflow: hidden;
+  }
+
+  :root {
+    --tone: var(--color-harbor);
+    --tint: var(--color-mist);
   }
 
   body {
@@ -79,6 +84,35 @@
 }
 
 @layer components {
+  /*
+   * Kategori renkleri, menüdeki sıraya göre (beşten sonra başa döner).
+   * --tone: başlık, sayaç ve çizim; --tint: bölümün zemini.
+   */
+  .tone-0 {
+    --tone: #00574d;
+    --tint: #a9e2d2;
+  }
+
+  .tone-1 {
+    --tone: #4a3590;
+    --tint: #d6ccf7;
+  }
+
+  .tone-2 {
+    --tone: #07507f;
+    --tint: #a5d8f6;
+  }
+
+  .tone-3 {
+    --tone: #485700;
+    --tint: #dbea94;
+  }
+
+  .tone-4 {
+    --tone: #8f2414;
+    --tint: #ffc0ae;
+  }
+
   /*
    * Sepet paneli alttan gelir, aşağı iner. Kapanırken artık modal sayılmadığı
    * için konumu burada sabitlenir, yoksa inerken yerinden sıçrar.

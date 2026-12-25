@@ -13,4 +13,6 @@ export const LIMITS = {
   /** 10.000 TL. En büyük sipariş toplamı Postgres integer sınırının altında kalır. */
   maxPriceKurus: 1_000_000,
   maxSort: 100_000,
+  /** Tarayıcı fotoğrafı küçültüp gönderir; bu sınır yalnızca kötüye kullanım içindir. */
+  photoBytes: 500_000,
 } as const;

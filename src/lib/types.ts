@@ -28,6 +28,8 @@ export type Product = {
   priceKurus: number;
   isAvailable: boolean;
   sort: number;
+  /** Adrese `photoUrl` ile çevrilir; fotoğraf yoksa null. */
+  imagePath: string | null;
 };
 
 export type Menu = { categories: Category[]; products: Product[] };
@@ -119,3 +121,6 @@ export type ProductInput = {
   isAvailable: boolean;
   sort: number;
 };
+
+/** undefined: fotoğraf değişmez, null: kaldırılır. */
+export type PhotoChange = Uint8Array | null | undefined;

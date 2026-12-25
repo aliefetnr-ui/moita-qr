@@ -313,6 +313,45 @@ test("yönetim işlemleri yalnızca yönetici oturumuyla çalışır", async () 
   }
 });
 
+test("ürün fotoğrafını yalnızca yönetici yükler, yalnızca JPEG kabul edilir", async () => {
+  const ip = "10.0.0.8";
+  const staff = sessionValue((await login("test-barista", ip)).cookie);
+  const admin = sessionValue((await login("test-yonetici", ip)).cookie);
+  const bytes = readFileSync(`${ROOT}/public/ornek/latte.jpg`);
+  const upload = (content: BlobPart, cookie?: string) => {
+    const form = new FormData();
+    form.set("1", new Blob([content], { type: "image/jpeg" }));
+    form.set("0", JSON.stringify([6, product, "$B1"]));
+    return callAction(actionNamed("saveProduct"), form, {
+      headers: cookie ? { Cookie: `${COOKIE}=${cookie}` } : {},
+    }).then((response) => response.text());
+  };
+  const uploaded = async () =>
+    /\/foto\/[0-9a-f]{24}\.jpg/.exec(
+      await (await fetch(`${origin}/t/${TOKEN}`)).text(),
+    )?.[0];
+
+  for (const cookie of [undefined, staff]) {
+    assert.match(await upload(bytes, cookie), /"status":"unauthorized"/);
+  }
+  assert.match(await upload("<svg onload=alert(1)>", admin), /"photo"/);
+  assert.match(
+    await upload(Buffer.concat([bytes, Buffer.alloc(500_000)]), admin),
+    /"photo"/,
+  );
+  assert.equal(await uploaded(), undefined);
+
+  assert.match(await upload(bytes, admin), /"status":"ok"/);
+  const path = await uploaded();
+  assert.ok(path, "fotoğraf menüde yok");
+  const photo = await fetch(origin + path);
+  assert.equal(photo.headers.get("content-type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()), bytes);
+  for (const wrong of ["latte.jpg", "..%2F..%2F.env.local", `${"0".repeat(24)}.jpg`]) {
+    assert.equal((await fetch(`${origin}/foto/${wrong}`)).status, 404, wrong);
+  }
+});
+
 test("yönetim sayfaları barista oturumuna veri göstermez", async () => {
   const staff = sessionValue((await login("test-barista", "10.0.0.5")).cookie);
   for (const cookie of [undefined, staff]) {
@@ -365,6 +404,7 @@ test("barista yalnızca ürün anahtarını değiştirebilir", async () => {
   const category = { name: names, sort: 1 };
   const forbidden: [string, string, unknown[]][] = [
     ["fiyat değiştirme", "saveProduct", [5, { ...product, priceTL: "999" }]],
+    ["fotoğraf kaldırma", "saveProduct", [5, product, null]],
     ["ürün ekleme", "saveProduct", [null, product]],
     ["ürün silme", "deleteProduct", [5]],
     ["kategori ekleme", "saveCategory", [null, category]],

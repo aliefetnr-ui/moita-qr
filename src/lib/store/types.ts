@@ -5,6 +5,7 @@ import type {
   CategoryInput,
   Menu,
   Order,
+  PhotoChange,
   PlaceOrderInput,
   Product,
   ProductInput,
@@ -55,10 +56,16 @@ export interface Store {
   createCategory(input: CategoryInput): Promise<Category>;
   updateCategory(id: number, input: CategoryInput): Promise<Category>;
   deleteCategory(id: number): Promise<void>;
-  createProduct(input: ProductInput): Promise<Product>;
-  updateProduct(id: number, input: ProductInput): Promise<Product>;
+  createProduct(input: ProductInput, photo?: PhotoChange): Promise<Product>;
+  updateProduct(
+    id: number,
+    input: ProductInput,
+    photo?: PhotoChange,
+  ): Promise<Product>;
   setProductAvailability(id: number, isAvailable: boolean): Promise<Product>;
   deleteProduct(id: number): Promise<void>;
+  /** Yüklenmiş ürün fotoğrafı (JPEG); yoksa null. */
+  getPhoto(name: string): Promise<Uint8Array | null>;
 
   // Yönetim: masalar
   listTables(): Promise<CafeTable[]>;

@@ -19,6 +19,22 @@ function item(
   return { name, desc, priceTL };
 }
 
+/** Türkçe ürün adı → public/ornek içindeki CC0 fotoğraf. Migration'daki listeyle aynı kalmalı. */
+export const SAMPLE_PHOTOS: Record<string, string> = {
+  Espresso: "ornek/espresso.jpg",
+  Cortado: "ornek/cortado.jpg",
+  "Flat White": "ornek/flat-white.jpg",
+  Cappuccino: "ornek/cappuccino.jpg",
+  Latte: "ornek/latte.jpg",
+  "Chemex (2 kişilik)": "ornek/chemex.jpg",
+  "Türk kahvesi": "ornek/turk-kahvesi.jpg",
+  "Cold Brew": "ornek/cold-brew.jpg",
+  "Iced Latte": "ornek/iced-latte.jpg",
+  "Iced Americano": "ornek/iced-americano.jpg",
+  "Ev yapımı limonata": "ornek/limonata.jpg",
+  "Matcha Latte": "ornek/matcha-latte.jpg",
+};
+
 /** Örnek menü ve fiyatlar. Gerçekleri yönetim panelinden girilecek. */
 export const SAMPLE_MENU: SampleCategory[] = [
   {

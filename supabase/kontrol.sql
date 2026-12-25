@@ -68,6 +68,13 @@ checks (sira, kontrol, tamam, ayrinti) as (
   select 10, 'Ürün: 23', count(*) = 23, count(*)::text from public.products
   union all
   select 11, 'Sipariş: 0', count(*) = 0, count(*)::text from public.orders
+  union all
+  select 12, 'Ürün fotoğrafı sütunu var', count(*) = 1, null
+  from information_schema.columns
+  where table_schema = 'public' and table_name = 'products' and column_name = 'image_path'
+  union all
+  select 13, 'Fotoğraf kovası var ve kapalı', count(*) = 1 and not bool_or(public), null
+  from storage.buckets where id = 'urun-fotograflari'
 )
 select kontrol, case when tamam then 'TAMAM' else 'HATA' end as sonuc, ayrinti
 from checks

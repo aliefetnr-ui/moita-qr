@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { saveCategory, saveProduct } from "@/app/admin/actions";
 import { LIMITS } from "@/lib/limits";
 import type { Category, Lang, Localized, Product } from "@/lib/types";
 import { Modal } from "./modal";
+import { PhotoField } from "./photo-field";
 import { INPUT, PRIMARY_BUTTON, SECONDARY_BUTTON } from "./ui";
 import { useAdminAction } from "./use-admin-action";
 
@@ -152,6 +153,7 @@ export function ProductForm({
   onClose: () => void;
 }) {
   const { run, isPending, error } = useAdminAction();
+  const [photo, setPhoto] = useState<Blob | null | undefined>(undefined);
   return (
     <Modal title={product ? "Ürünü düzenle" : "Ürün ekle"} onClose={onClose}>
       {(close) => (
@@ -168,9 +170,14 @@ export function ProductForm({
               isAvailable: form.has("isAvailable"),
               sort: Number(text(form, "sort")),
             };
-            run(() => saveProduct(product?.id ?? null, input), close);
+            run(() => saveProduct(product?.id ?? null, input, photo), close);
           }}
         >
+          <PhotoField
+            current={product?.imagePath ?? null}
+            value={photo}
+            onChange={setPhoto}
+          />
           <NameFields value={product?.name} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Fiyat (TL)">

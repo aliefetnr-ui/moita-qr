@@ -8,6 +8,7 @@ import {
   type Localized,
   type OrderLineInput,
   type OrderStatus,
+  type PhotoChange,
   type PlaceOrderInput,
   type ProductInput,
   type ProductScore,
@@ -173,6 +174,15 @@ export function parseProductInput(value: unknown): ProductInput {
     isAvailable: input.isAvailable,
     sort: parseInteger(input.sort, 0, LIMITS.maxSort, "sort"),
   };
+}
+
+/** Uzantıya ya da bildirilen türe güvenilmez; dosyanın kendisi JPEG olmalı. */
+export function parsePhoto(value: unknown): PhotoChange {
+  if (value === undefined || value === null) return value;
+  if (!(value instanceof Uint8Array)) fail("photo");
+  const isJpeg = value[0] === 0xff && value[1] === 0xd8 && value[2] === 0xff;
+  if (!isJpeg || value.length > LIMITS.photoBytes) fail("photo");
+  return value;
 }
 
 export function parseTableCount(value: unknown): number {

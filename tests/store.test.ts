@@ -1,3 +1,5 @@
+import { SAMPLE_MENU, SAMPLE_PHOTOS } from "../src/lib/sample-menu.ts";
+import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterEach, test } from "node:test";
@@ -290,5 +292,22 @@ test("yayında eksik ayar demo moduna düşmez", () => {
     delete env.VERCEL_ENV;
     if (before === undefined) delete env.NODE_ENV;
     else env.NODE_ENV = before;
+  }
+});
+
+test("örnek fotoğraflar diskte var, migration ile aynı", () => {
+  const root = `${import.meta.dirname}/..`;
+  const sql = readFileSync(
+    `${root}/supabase/migrations/20261225190000_product_photos.sql`,
+    "utf8",
+  );
+  const inSql = Object.fromEntries(
+    Array.from(sql.matchAll(/\('([^']+)', '(ornek\/[^']+)'\)/g), (m) => [m[1], m[2]]),
+  );
+  assert.deepEqual(inSql, SAMPLE_PHOTOS);
+  const names = SAMPLE_MENU.flatMap((g) => g.products.map((p) => p.name.tr));
+  for (const [name, path] of Object.entries(SAMPLE_PHOTOS)) {
+    assert.ok(names.includes(name), name);
+    assert.ok(existsSync(`${root}/public/${path}`), path);
   }
 });

@@ -13,6 +13,7 @@ const FIELD_MESSAGES: Record<string, string> = {
   "desc.ru": "Rusça açıklama en fazla 300 karakter olabilir.",
   price: "Fiyatı 185 ya da 185,50 gibi yaz; en fazla 10.000 TL.",
   sort: "Sıra 0 ile 100000 arasında bir tam sayı olmalı.",
+  photo: "Fotoğraf kaydedilemedi. Başka bir JPEG ya da PNG seç.",
   tableCount: "Masa sayısı 1 ile 200 arasında bir tam sayı olmalı.",
 };
 

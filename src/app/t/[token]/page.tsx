@@ -16,6 +16,9 @@ import { isTableToken } from "@/lib/validation";
 // Masa adresi gizli bir anahtar gibidir; arama motorlarına girmesin.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
+/** globals.css içindeki .tone-0 … .tone-4 */
+const TONES = 5;
+
 export default async function MenuPage({ params }: PageProps<"/t/[token]">) {
   const { token } = await params;
   if (!isTableToken(token)) notFound();
@@ -55,8 +58,8 @@ export default async function MenuPage({ params }: PageProps<"/t/[token]">) {
       dict={dict}
       products={cartProducts}
     >
-      <div className="mx-auto max-w-2xl px-5 pb-[calc(7rem+env(safe-area-inset-bottom))]">
-        <header className="pt-[calc(1.5rem+env(safe-area-inset-top))] pb-3">
+      <div>
+        <header className="mx-auto max-w-2xl px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-3">
           <TicketStub
             wordmark={
               <h1>
@@ -77,30 +80,33 @@ export default async function MenuPage({ params }: PageProps<"/t/[token]">) {
         />
 
         <main id="menu_content" tabIndex={-1} className="outline-none">
-          {groups.map((group) => (
+          {groups.map((group, index) => (
             <section
               key={group.slug}
               id={group.slug}
               aria-labelledby={`${group.slug}_title`}
-              className="pt-10"
+              className={`tone-${index % TONES} bg-(--tint) pt-9 pb-4 last:pb-[calc(7rem+env(safe-area-inset-bottom))]`}
             >
+              <div className="mx-auto max-w-2xl px-5">
               <h2
                 id={`${group.slug}_title`}
-                className="font-serif text-5xl leading-none font-medium text-balance text-harbor italic"
+                className="font-serif text-5xl leading-none font-medium text-balance text-(--tone) italic"
               >
                 {group.name}
               </h2>
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="mt-3 divide-y divide-ink/10">
                 {group.products.map((product) => (
                   <ProductRow
                     key={product.id}
                     product={product}
+                    isSweet={group.slug.startsWith("tatli")}
                     rating={ratingByProduct.get(product.id)}
                     lang={lang}
                     dict={dict}
                   />
                 ))}
               </ul>
+              </div>
             </section>
           ))}
         </main>

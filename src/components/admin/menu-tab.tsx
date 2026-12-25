@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { deleteCategory, deleteProduct } from "@/app/admin/actions";
 import { AvailabilitySwitch } from "@/components/availability-switch";
+import { ProductPhoto } from "@/components/product-photo";
 import { formatPrice } from "@/lib/i18n";
 import type { Category, Menu, Product } from "@/lib/types";
 import { Confirm } from "./confirm";
@@ -79,9 +80,13 @@ export function MenuTab({ categories, products }: Menu) {
               {rows.map((product) => (
                 <li
                   key={product.id}
-                  className="flex items-center justify-between gap-4 py-2"
+                  className="flex items-center gap-3 py-2"
                 >
-                  <div className="min-w-0">
+                  <ProductPhoto
+                    path={product.imagePath}
+                    className="size-14 rounded-xl"
+                  />
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-serif text-xl leading-tight font-semibold break-words">
                       {product.name.tr}
                     </h3>

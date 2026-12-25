@@ -40,7 +40,7 @@ const SETUP_ERROR_PAGE = `<!doctype html>
 <style>
 body { margin: 0; background: #f1f4f2; color: #000; font: 1.0625rem/1.6 system-ui, sans-serif; }
 main { max-width: 32rem; margin: 0 auto; padding: 3.5rem 1.25rem; }
-h1 { margin: 0 0 1.5rem; color: #0e5a54; font: italic 500 2.25rem/1.15 Georgia, serif; }
+h1 { margin: 0 0 1.5rem; color: #006b5e; font: italic 500 2.25rem/1.15 Georgia, serif; }
 p { margin: 0 0 1rem; }
 .staff { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #d3dad6; color: #56645f; }
 </style>

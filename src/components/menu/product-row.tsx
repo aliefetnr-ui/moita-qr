@@ -6,17 +6,20 @@ import {
   type Dictionary,
 } from "@/lib/i18n";
 import type { Lang, Product, ProductRatingSummary } from "@/lib/types";
+import { ProductPhoto } from "@/components/product-photo";
 import { QtyControl } from "./qty-control";
 
 const MIN_RATINGS_TO_SHOW = 3;
 
 export function ProductRow({
   product,
+  isSweet,
   rating,
   lang,
   dict,
 }: {
   product: Product;
+  isSweet: boolean;
   rating: ProductRatingSummary | undefined;
   lang: Lang;
   dict: Dictionary;
@@ -26,32 +29,38 @@ export function ProductRow({
   const isAvailable = product.isAvailable;
 
   return (
-    <li className="py-4">
-      <div
-        className={`flex items-baseline justify-between gap-4 ${isAvailable ? "" : "text-muted line-through"}`}
-      >
-        <h3 className="min-w-0 font-serif text-2xl leading-tight font-semibold break-words">
-          {name}
-        </h3>
-        <p className="shrink-0 font-medium tabular-nums">
-          {formatPrice(product.priceKurus, lang)}
-        </p>
-      </div>
-      <div className="mt-0.5 flex min-h-11 items-start justify-between gap-4">
-        <div className="min-w-0 text-[0.9375rem] leading-snug text-muted">
-          {desc ? <p className="text-pretty break-words">{desc}</p> : null}
+    <li className="flex gap-3 py-4 min-[360px]:gap-3.5">
+      <ProductPhoto
+        path={product.imagePath}
+        isSweet={isSweet}
+        className={`size-22 rounded-2xl min-[360px]:size-25 ${isAvailable ? "" : "opacity-60 grayscale"}`}
+      />
+      <div className="min-w-0 flex-1 self-center">
+        <div className={isAvailable ? "" : "text-ink/65 line-through"}>
+          <h3 className="font-serif text-[1.4375rem] leading-tight font-semibold break-words">
+            {name}
+          </h3>
+          {desc ? (
+            <p className="mt-0.5 text-[0.9375rem] leading-snug text-pretty break-words text-ink/75">
+              {desc}
+            </p>
+          ) : null}
+        </div>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
+          <p
+            className={`font-semibold tabular-nums ${isAvailable ? "" : "text-ink/65 line-through"}`}
+          >
+            {formatPrice(product.priceKurus, lang)}
+          </p>
+          {isAvailable ? null : (
+            <p className="text-[0.9375rem] font-semibold">{dict.soldOut}</p>
+          )}
           {rating && rating.count >= MIN_RATINGS_TO_SHOW ? (
             <RatingLine rating={rating} lang={lang} dict={dict} />
           ) : null}
         </div>
-        {isAvailable ? (
-          <QtyControl id={product.id} name={name} />
-        ) : (
-          <p className="shrink-0 text-[0.9375rem] font-medium">
-            {dict.soldOut}
-          </p>
-        )}
       </div>
+      {isAvailable ? <QtyControl id={product.id} name={name} /> : null}
     </li>
   );
 }
@@ -67,7 +76,7 @@ function RatingLine({
 }) {
   const average = formatAverage(rating.average, lang);
   return (
-    <p className="mt-0.5 tabular-nums">
+    <p className="text-[0.9375rem] tabular-nums">
       <span aria-hidden="true">
         <span className="text-cinema">★</span> {average} ({rating.count})
       </span>

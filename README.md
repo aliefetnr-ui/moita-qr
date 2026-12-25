@@ -60,6 +60,7 @@ Müşteri ürünü menüde üstü çizili görür ve sipariş edemez. Yönetici 
 **site adresin/admin** sayfasını aç, yönetici şifresiyle gir. **Menü** sekmesindesin.
 
 - **Fiyat değiştirmek için** ürünün altındaki **Düzenle**'ye dokun, fiyatı `185` ya da `185,50` gibi yaz, **Kaydet**'e dokun. Önceden verilmiş siparişlerin tutarı değişmez.
+- **Fotoğraf eklemek için** **Düzenle**'ye dokun, **Fotoğraf seç** ile telefonundan ya da bilgisayarından bir fotoğraf seç, **Kaydet**'e dokun. Fotoğraf ortasından kare kesilir ve kendiliğinden küçültülür. Fotoğrafı olmayan ürün küçük bir çizimle görünür.
 - **Ürün eklemek için** kategorinin altındaki **Ürün ekle**'ye dokun. Türkçe ad ve fiyat zorunludur. İngilizce ya da Rusça boşsa müşteri Türkçesini görür.
 - **Sırayı değiştirmek için** ürünü düzenle, **Sıra** alanına sayı yaz. Küçük sayı üstte görünür.
 - **Silmek için** **Sil**'e dokun. Ürünle birlikte ona verilen puanlar da silinir, eski siparişler kalır. Ürün geçici olarak bittiyse silme, **Şu an yok** yap.
@@ -128,11 +129,12 @@ Safari `http://localhost` üzerinde `npm start` ile açılan üretim sürümünd
    | 1 | `supabase/migrations/20261225120000_schema.sql` | Tablolar, RLS, yetkiler |
    | 2 | `supabase/migrations/20261225120100_functions.sql` | Fonksiyonlar |
    | 3 | `supabase/seed.sql` | 40 masa ve örnek menü |
-   | 4 | `supabase/kontrol.sql` | Yalnızca okur; 11 satırın hepsi `TAMAM` olmalı |
+   | 4 | `supabase/migrations/20261225190000_product_photos.sql` | Ürün fotoğrafları ve örnek fotoğraflar |
+   | 5 | `supabase/kontrol.sql` | Yalnızca okur; 13 satırın hepsi `TAMAM` olmalı |
 
 3. **Settings > API Keys** bölümünden `sb_secret_` ile başlayan secret key'i al.
 
-İlk üç dosya bir kez çalıştırılır. Hata olursa hiçbir değişiklik kalmaz. `already exists` hatası o dosyanın daha önce çalıştığını gösterir, sıradakine geç. `kontrol.sql` içindeki masa, kategori, ürün ve sipariş sayıları yeni kurulum içindir; menü düzenlendikten ya da sipariş alındıktan sonra bu satırların `HATA` göstermesi normaldir.
+İlk dört dosya bir kez çalıştırılır. Hata olursa hiçbir değişiklik kalmaz. `already exists` hatası o dosyanın daha önce çalıştığını gösterir, sıradakine geç. `kontrol.sql` içindeki masa, kategori, ürün ve sipariş sayıları yeni kurulum içindir; menü düzenlendikten ya da sipariş alındıktan sonra bu satırların `HATA` göstermesi normaldir.
 
 Tarayıcı veritabanına hiç bağlanmaz. Bütün okuma ve yazma sunucuda secret key ile yapılır.
 
@@ -206,7 +208,7 @@ Sırayla yap ve işaretle:
 
 - [ ] **Şifreler.** Güçlü ve birbirinden farklı barista ve yönetici şifreleri ile uzun bir `SESSION_SECRET` belirle. Deneme sırasında paylaşılan şifreleri kullanma.
 - [ ] **Vercel planı.** Ön gösterim ücretsiz planda yapıldıysa gerçek sipariş almadan önce Pro plana geç.
-- [ ] **Menü.** Örnek ürünlerin yerine gerçek menüyü ve fiyatları gir. Üç dilde de bir kez baştan sona oku. Masa sayısını kontrol et.
+- [ ] **Menü.** Örnek ürünlerin yerine gerçek menüyü ve fiyatları gir. **Örnek fotoğrafları kafenin kendi fotoğraflarıyla değiştir**, ana sayfadaki mekân fotoğrafı dahil (`public/ornek/mekan.jpg`). Üç dilde de bir kez baştan sona oku. Masa sayısını kontrol et.
 - [ ] **Site adresi.** Alan adını kesinleştir, `SITE_URL` değerini gir ve yeniden yayınla. QR sayfasındaki kırmızı "Bu QR'ları henüz basma" uyarısı kaybolmalı. Adres sonradan değişirse bütün QR'lar yeniden basılır.
 - [ ] **Telefon denemesi.** Yayındaki sitede hem iPhone hem Android ile dene:
   - [ ] Menü açılıyor, diller değişiyor
