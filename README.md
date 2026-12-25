@@ -23,7 +23,8 @@ Aşağıda **site adresin** diye geçen yer, menünün açıldığı adrestir. �
 Dikkat edilecekler:
 
 - Düğmede **Ses için dokun** yazıyorsa ses kapalıdır, bir kez dokun.
-- **iPhone ve iPad sessiz moddayken ses çıkmaz.** Yandaki sessiz anahtarını ya da Denetim Merkezi'ndeki sessiz modu kapat, sesi yükselt.
+- **Pano için en güvenli cihaz Android tablet ya da kasa bilgisayarıdır.**
+- **iPhone ve iPad sessiz moddayken ses çıkmayabilir.** Yandaki sessiz anahtarını ya da Denetim Merkezi'ndeki sessiz modu kapat, sesi yükselt. Ses açıkken aynı cihazda çalan müzik durabilir.
 - **Ekran açık kalsın** düğmesi görünmüyorsa cihazın bunu desteklemiyordur. Ekranın kapanma süresini cihazın ayarlarından uzat. Düğme kendiliğinden kapanıyorsa pil tasarrufunu kapat.
 - Üstte **Bağlantı yok** yazarsa yeni siparişler görünmez. İnternet gelince pano kendiliğinden devam eder.
 

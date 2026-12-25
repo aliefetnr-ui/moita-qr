@@ -22,6 +22,17 @@ function savePreference(isOn: boolean) {
   }
 }
 
+/**
+ * iPhone ve iPad sessiz moddayken web sesini kısar; "playback" bunu aşar (Safari 16.4+).
+ * Yan etkisi: cihazda çalan müzik durabilir, bu yüzden yalnızca ses açıkken kullanılır.
+ */
+function setAudioSession(type: "playback" | "auto") {
+  const { audioSession } = navigator as Navigator & {
+    audioSession?: { type: string };
+  };
+  if (audioSession) audioSession.type = type;
+}
+
 /** İki tonlu kısa bip. */
 function beep(context: AudioContext) {
   for (const [frequency, offset] of [
@@ -51,6 +62,7 @@ export function useNewOrderAlert(board: Board) {
 
   /** Tarayıcı sesi ancak bir dokunuştan sonra açar. */
   const startAudio = useCallback(async () => {
+    setAudioSession("playback");
     const context = (contextRef.current ??= new AudioContext());
     context.onstatechange = () => {
       if (isOnRef.current) {
@@ -88,6 +100,7 @@ export function useNewOrderAlert(board: Board) {
     if (isOnRef.current && contextRef.current?.state === "running") {
       isOnRef.current = false;
       savePreference(false);
+      setAudioSession("auto");
       setSound("off");
       return;
     }

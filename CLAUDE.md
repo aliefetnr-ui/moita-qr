@@ -127,7 +127,7 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 - Telefonda tek sütun, tablet/masaüstünde 3 sütun: **Yeni / Hazırlanıyor / Hazır**, başlıkta adet.
 - Sipariş kartı: büyük "Masa 12", "#42", geçen süre ("4 dk"; 10 dakikayı geçince kırmızı), ürünler büyük yazıyla, not amber arka planla vurgulu, müşteri dili TR değilse küçük "EN"/"RU" rozeti, toplam tutar.
 - Kartta tek ana düğme: Hazırlamaya başla → Hazır → Servis edildi. Yeni ve hazırlanan siparişte onay soran "İptal". Tıklayınca iyimser güncelleme yap, hata olursa uyar.
-- Yeni sipariş gelince: ses (Web Audio ile iki tonlu kısa bip; tarayıcılar ses için bir dokunuş istediğinden "Sesi aç" düğmesi, tercih localStorage'da), titreşim, sekme başlığında "(2) Yeni sipariş", kartta belirgin çerçeve.
+- Yeni sipariş gelince: ses (Web Audio ile iki tonlu kısa bip; tarayıcılar ses için bir dokunuş istediğinden "Sesi aç" düğmesi, tercih localStorage'da; iPhone sessiz modunu aşmak için `navigator.audioSession.type = "playback"`, gerçek iPhone'da doğrulanana kadar README'deki uyarı kalır), titreşim, sekme başlığında "(2) Yeni sipariş", kartta belirgin çerçeve.
 - "Ekran açık kalsın" düğmesi (Screen Wake Lock API, destekleniyorsa).
 - Bağlantı koparsa üstte "Bağlantı yok" uyarısı.
 - Altta katlanır liste: son 2 saatte servis edilen veya iptal edilenler, "Geri al" ile bir önceki duruma döner: servis edildi → hazır, iptal → yeni. İptalden dönen sipariş yeniden kuyruğa girer ama ses, başlık uyarısı ve çerçeve çıkmaz; yalnızca kartı görünür (`status = new` ve `updated_at <> created_at`).

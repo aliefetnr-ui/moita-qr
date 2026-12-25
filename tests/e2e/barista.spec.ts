@@ -62,6 +62,25 @@ test("yeni sipariş uyarır, geri alınan iptal uyarmaz", async ({
   await expect(page).not.toHaveTitle(/Yeni sipariş/);
 });
 
+test("ses açılınca iPhone'un sessiz modunu aşan ayar kullanılır", async ({
+  open,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Test WebKit'inde Web Audio yok.");
+  // Ayar yalnızca Safari'de var; burada taklit edilir. Sesin kendisi iPhone'da denenir.
+  const page = await open("/barista", {
+    initScript: `Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } });`,
+  });
+  const session = () => page.evaluate<string>("navigator.audioSession.type");
+  await login(page, STAFF_PASSCODE);
+  await page.getByRole("button", { name: "Sesi aç" }).click();
+  await expect(page.getByRole("button", { name: "Ses açık" })).toBeVisible();
+  expect(await session()).toBe("playback");
+  await page.getByRole("button", { name: "Ses açık" }).click();
+  await expect(page.getByRole("button", { name: "Sesi aç" })).toBeVisible();
+  expect(await session()).toBe("auto");
+});
+
 test("başka ekranda değişen sipariş iki kez ilerlemez", async ({
   open,
   store,
