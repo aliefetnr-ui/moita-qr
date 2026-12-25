@@ -3,20 +3,14 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
-import next from "next";
+import {
+  assertNoSupabase,
+  SESSION_SECRET,
+  startDemoServer,
+} from "../support/demo-server.ts";
 
-// Boş değerler .env dosyalarındaki gerçek veritabanı ayarlarının kullanılmasını da önler.
-Object.assign(process.env, {
-  NODE_ENV: "production",
-  SUPABASE_URL: "",
-  SUPABASE_SECRET_KEY: "",
-  STAFF_PASSCODE: "test-barista",
-  ADMIN_PASSCODE: "test-yonetici",
-  SESSION_SECRET: "test-secret",
-});
+assertNoSupabase();
 
 const ROOT = `${import.meta.dirname}/../..`;
 const TOKEN = "demo-masa-5";
@@ -33,22 +27,14 @@ const actions = Object.entries(manifest.node).map(([id, action]) => ({
   page: Object.keys(action.workers)[0] ?? "",
 }));
 
-const app = next({ dev: false, dir: ROOT });
-const server = createServer();
 let origin = "";
+let close: (() => Promise<void>) | undefined;
 
 before(async () => {
-  await app.prepare();
-  server.on("request", app.getRequestHandler());
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  origin = `http://localhost:${(server.address() as AddressInfo).port}`;
+  ({ origin, close } = await startDemoServer());
 });
 
-after(async () => {
-  server.closeAllConnections();
-  server.close();
-  await app.close();
-});
+after(() => close?.());
 
 function actionNamed(name: string) {
   const action = actions.find((candidate) => candidate.name === name);
@@ -142,7 +128,7 @@ function sessionValue(setCookie: string | undefined): string {
 }
 
 function signedSession(expires: number): string {
-  const signature = createHmac("sha256", "test-secret")
+  const signature = createHmac("sha256", SESSION_SECRET)
     .update(`staff.${expires}.test-barista`)
     .digest("base64url");
   return `staff.${expires}.${signature}`;

@@ -16,7 +16,7 @@ type OpenDialog =
   | { type: "delete-product"; product: Product };
 
 const TEXT_BUTTON =
-  "min-h-11 rounded-full px-2.5 text-harbor underline underline-offset-4 hover:text-ink";
+  "min-h-11 min-w-10 rounded-full px-2.5 text-harbor underline underline-offset-4 hover:text-ink";
 
 function nextSort(rows: { sort: number }[]): number {
   return Math.max(0, ...rows.map((row) => row.sort)) + 10;
