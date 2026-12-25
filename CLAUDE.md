@@ -216,7 +216,7 @@ Her adımın sonunda `npm run build` hatasız geçsin ve adımı kullanıcıya k
    - **Testler yalnızca demo modunda çalışır, gerçek Supabase'e asla bağlanmaz.** `.env.local` içindeki Supabase değişkenleri yok sayılır. Bu değişkenler terminalde ya da sistemde tanımlıysa testler başlamadan durur ve uyarır. Sunucu açan her test `tests/support/demo-server.ts` üzerinden açar; bu koruma `tests/demo-guard.test.ts` ile denetlenir.
 8. **README.md (Türkçe)**: demo modda çalıştırma, Supabase kurulumu (SQL Editor'de migration'ları çalıştırma, anahtarları alma), Vercel'e yükleme, QR yazdırma, şifreleri belirleme.
 9. **Yayına alma**, bu sırayla:
-   1. Vercel'e yükle. Bölge `vercel.json` içinde sabit: `dub1` (Supabase projesi İrlanda'da, `eu-west-1`). İkisi aynı bölgede kalmalı.
+   1. Vercel'e yükle. Bölge `vercel.json` içinde sabit: `dub1` (Supabase projesi İrlanda'da, `eu-west-1`). İkisi aynı bölgede kalmalı. Ön gösterim ücretsiz (Hobby) planda yapılır; kafe gerçek sipariş almaya başlamadan Pro'ya geçilir, çünkü Hobby ticari kullanıma kapalı.
    2. Ortam değişkenlerini Vercel'e gir (`.env.example` listesindekiler; gizli değerler git'e ya da sohbete yazılmaz).
    3. Alan adını bağla ve `SITE_URL`'i bu adrese ayarla.
    4. Yayındaki sitede kısa bir duman testi yap.
