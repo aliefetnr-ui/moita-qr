@@ -20,10 +20,23 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Klavyeyle gezerken odak, yapışkan sekmelerin ve sepet çubuğunun altında kalmasın. */
+    scroll-padding-block: 4rem 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    /* Cormorant varsayılan rakamlarında 11, "II" gibi okunuyor. */
+    font-variant-numeric: lining-nums;
   }
 
   :focus-visible {
@@ -39,6 +52,25 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Sepet paneli açılırken alttan gelir. */
+@layer components {
+  .sheet[open] {
+    transition: transform 220ms ease-out;
+
+    @starting-style {
+      transform: translateY(100%);
     }
   }
 }

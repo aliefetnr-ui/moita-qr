@@ -3,6 +3,7 @@ export function Wordmark({ className = "text-5xl" }: { className?: string }) {
   return (
     <span
       role="img"
+      translate="no"
       aria-label="Moita Coffee"
       className={`inline-flex flex-col font-serif leading-none ${className}`}
     >

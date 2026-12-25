@@ -10,7 +10,10 @@ export default async function HomePage() {
   const isDemo = getDataMode() === "demo";
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pt-14 pb-[calc(3rem+env(safe-area-inset-bottom))]">
+    <main
+      lang="tr"
+      className="mx-auto max-w-2xl px-5 pt-14 pb-[calc(3rem+env(safe-area-inset-bottom))]"
+    >
       <h1>
         <Wordmark className="text-7xl" />
       </h1>

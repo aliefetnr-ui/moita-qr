@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
+import { getLang } from "@/lib/lang";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -27,9 +28,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <html lang="tr" className={`${cormorant.variable} ${manrope.variable}`}>
+    <html
+      lang={await getLang()}
+      className={`${cormorant.variable} ${manrope.variable}`}
+    >
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
