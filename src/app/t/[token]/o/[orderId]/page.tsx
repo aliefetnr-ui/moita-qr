@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { BackToMenu } from "@/components/back-to-menu";
 import { OrderLive } from "@/components/order/order-live";
 import { Ticket } from "@/components/order/ticket";
-import { getDataMode } from "@/lib/env";
 import { getDictionary, localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { getStore } from "@/lib/store";
@@ -44,7 +43,6 @@ export default async function OrderPage({
         products={rateable}
         lang={lang}
         dict={dict}
-        isDemo={getDataMode() === "demo"}
       />
       <BackToMenu label={dict.backToMenu} />
     </main>

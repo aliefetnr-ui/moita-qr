@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { advanceDemoOrder } from "@/app/t/[token]/o/[orderId]/actions";
+import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Lang, OrderStatus } from "@/lib/types";
 import { RatingForm, type RateableProduct } from "./rating-form";
@@ -17,7 +16,6 @@ export function OrderLive({
   products,
   lang,
   dict,
-  isDemo,
 }: {
   token: string;
   orderId: string;
@@ -26,10 +24,9 @@ export function OrderLive({
   products: RateableProduct[];
   lang: Lang;
   dict: Dictionary;
-  isDemo: boolean;
 }) {
   const [isRated, setIsRated] = useState(initiallyRated);
-  const { status, setStatus, isStale } = useOrderStatus(
+  const { status, isStale } = useOrderStatus(
     `/t/${token}/o/${orderId}/status`,
     initialStatus,
     isRated,
@@ -51,14 +48,6 @@ export function OrderLive({
           {isStale ? dict.statusStale : null}
         </p>
       </section>
-
-      {isDemo && status !== "served" && status !== "cancelled" ? (
-        <DemoAdvance
-          token={token}
-          orderId={orderId}
-          onAdvance={setStatus}
-        />
-      ) : null}
 
       {status === "ready" || status === "served" ? (
         <RatingForm
@@ -102,34 +91,5 @@ function Progress({
         );
       })}
     </ol>
-  );
-}
-
-/** Geçici: barista panosu gelince (4. adım) kaldırılacak. */
-function DemoAdvance({
-  token,
-  orderId,
-  onAdvance,
-}: {
-  token: string;
-  orderId: string;
-  onAdvance: (status: OrderStatus) => void;
-}) {
-  const [isPending, startTransition] = useTransition();
-  return (
-    <button
-      type="button"
-      lang="tr"
-      disabled={isPending}
-      onClick={() =>
-        startTransition(async () => {
-          const next = await advanceDemoOrder(token, orderId);
-          if (next) onAdvance(next);
-        })
-      }
-      className="mt-6 min-h-11 rounded-full border border-dashed border-muted px-5 text-muted hover:text-ink"
-    >
-      Demo: durumu ilerlet
-    </button>
   );
 }

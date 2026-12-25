@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterEach, test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { isFreshOrder } from "../src/lib/board.ts";
 import { getDataMode } from "../src/lib/env.ts";
 import type { AppErrorCode } from "../src/lib/errors.ts";
 import { createMemoryStore } from "../src/lib/store/memory.ts";
-import type { OrderLineInput } from "../src/lib/types.ts";
+import type { OrderLineInput, OrderStatus } from "../src/lib/types.ts";
 import { isTableToken, parsePriceTL } from "../src/lib/validation.ts";
 
 const TOKEN = "demo-masa-5";
 const code = (value: AppErrorCode) => ({ code: value });
+
+const move = (from: OrderStatus, to: OrderStatus) => ({ from, to });
 
 async function setup() {
   const store = createMemoryStore();
@@ -80,9 +84,9 @@ test("sipariş sınırları", async () => {
   for (let i = 0; i < 4; i++) await order([line]);
   await assert.rejects(order([line]), code("TOO_MANY_OPEN_ORDERS"));
   // Hazır sipariş açık sayılmaz.
-  await store.setOrderStatus(placed.id, "preparing");
+  await store.setOrderStatus(placed.id, move("new", "preparing"));
   await assert.rejects(order([line]), code("TOO_MANY_OPEN_ORDERS"));
-  await store.setOrderStatus(placed.id, "ready");
+  await store.setOrderStatus(placed.id, move("preparing", "ready"));
   await order([line]);
 });
 
@@ -109,8 +113,8 @@ test("aynı gönderim anahtarı ikinci sipariş açmaz", async () => {
 test("başka masa siparişi göremez ve puanlayamaz", async () => {
   const { store, first, order } = await setup();
   const { id } = await order([{ productId: first.id, qty: 1 }]);
-  await store.setOrderStatus(id, "preparing");
-  await store.setOrderStatus(id, "ready");
+  await store.setOrderStatus(id, move("new", "preparing"));
+  await store.setOrderStatus(id, move("preparing", "ready"));
   assert.ok(await store.getOrderForTable(TOKEN, id));
   assert.equal(await store.getOrderForTable("demo-masa-6", id), null);
   await assert.rejects(
@@ -128,12 +132,54 @@ test("başka masa siparişi göremez ve puanlayamaz", async () => {
 test("durum yalnızca izin verilen yönde değişir", async () => {
   const { store, first, order } = await setup();
   const { id } = await order([{ productId: first.id, qty: 1 }]);
-  await assert.rejects(store.setOrderStatus(id, "served"), code("INVALID_TRANSITION"));
-  await store.setOrderStatus(id, "cancelled");
-  assert.equal((await store.listActiveOrders()).length, 0);
-  assert.equal((await store.listClosedOrders(new Date(0))).length, 1);
-  await store.setOrderStatus(id, "ready");
-  await assert.rejects(store.setOrderStatus(id, "cancelled"), code("INVALID_TRANSITION"));
+  for (const [from, to] of [
+    ["new", "ready"],
+    ["new", "served"],
+    ["ready", "cancelled"],
+    ["cancelled", "ready"],
+    ["served", "new"],
+  ] as const) {
+    await assert.rejects(
+      store.setOrderStatus(id, move(from, to)),
+      code("INVALID_TRANSITION"),
+    );
+  }
+  await store.setOrderStatus(id, move("new", "preparing"));
+  // İkinci barista eski ekranından aynı düğmeye basarsa durum iki kez ilerlemez.
+  await assert.rejects(
+    store.setOrderStatus(id, move("new", "preparing")),
+    code("STATUS_CONFLICT"),
+  );
+});
+
+test("geri al siparişi bir önceki durumuna döndürür", async () => {
+  const { store, first, order } = await setup();
+  const cancelled = await order([{ productId: first.id, qty: 1 }]);
+  const later = await order([{ productId: first.id, qty: 1 }]);
+  await store.setOrderStatus(cancelled.id, move("new", "cancelled"));
+  assert.deepEqual(
+    (await store.listClosedOrders(new Date(0))).map((o) => o.id),
+    [cancelled.id],
+  );
+  await delay(5);
+  const requeued = await store.setOrderStatus(
+    cancelled.id,
+    move("cancelled", "new"),
+  );
+  assert.equal(requeued.status, "new");
+  assert.equal(isFreshOrder(requeued), false);
+  assert.equal(isFreshOrder(later), true);
+  // Kuyruktaki eski yerine döner.
+  assert.deepEqual(
+    (await store.listActiveOrders()).map((o) => o.id),
+    [cancelled.id, later.id],
+  );
+
+  await store.setOrderStatus(later.id, move("new", "preparing"));
+  await store.setOrderStatus(later.id, move("preparing", "ready"));
+  await store.setOrderStatus(later.id, move("ready", "served"));
+  const undone = await store.setOrderStatus(later.id, move("served", "ready"));
+  assert.equal(undone.status, "ready");
 });
 
 test("sipariş hazır olunca bir kez değerlendirilir", async () => {
@@ -147,8 +193,8 @@ test("sipariş hazır olunca bir kez değerlendirilir", async () => {
     products: [{ productId: first.id, score: 5 }],
   };
   await assert.rejects(store.submitRating(rating), code("NOT_RATEABLE"));
-  await store.setOrderStatus(id, "preparing");
-  await store.setOrderStatus(id, "ready");
+  await store.setOrderStatus(id, move("new", "preparing"));
+  await store.setOrderStatus(id, move("preparing", "ready"));
   await assert.rejects(
     store.submitRating({ ...rating, products: [{ productId: second.id, score: 5 }] }),
     code("INVALID_INPUT"),

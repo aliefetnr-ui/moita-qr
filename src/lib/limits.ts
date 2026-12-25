@@ -5,6 +5,9 @@ export const LIMITS = {
   noteLength: 300,
   commentLength: 1000,
   maxTables: 200,
+  failedLogins: 8,
+  failedLoginWindowMs: 10 * 60 * 1000,
+  loginAttemptTtlMs: 24 * 60 * 60 * 1000,
   nameLength: 120,
   descLength: 300,
   /** 10.000 TL. En büyük sipariş toplamı Postgres integer sınırının altında kalır. */

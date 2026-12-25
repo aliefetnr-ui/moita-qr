@@ -5,6 +5,7 @@ export type AppErrorCode =
   | "TOO_MANY_OPEN_ORDERS"
   | "NOT_FOUND"
   | "INVALID_TRANSITION"
+  | "STATUS_CONFLICT"
   | "NOT_RATEABLE"
   | "ALREADY_RATED"
   | "CATEGORY_NOT_EMPTY";

@@ -4,9 +4,20 @@ import { useEffect, useState } from "react";
 import type { OrderStatus } from "@/lib/types";
 import { isOrderStatus } from "@/lib/validation";
 
-const POLL_MS = 5_000;
+const ACTIVE_POLL_MS = 5_000;
+/** Barista iptali geri alabilir; bilet bir süre daha seyrek sorar. */
+const CANCELLED_POLL_MS = 30_000;
+const CANCELLED_LIMIT_MS = 15 * 60_000;
+const TIMEOUT_MS = 10_000;
 
-/** Durumu 5 saniyede bir sorar. Sekme gizliyken bekler, görünür olunca hemen sorar. */
+type Mode = "active" | "cancelled" | "finished";
+
+function getMode(status: OrderStatus, isRated: boolean): Mode {
+  if (status === "cancelled") return "cancelled";
+  return status === "served" && isRated ? "finished" : "active";
+}
+
+/** Durumu düzenli sorar. Sekme gizliyken bekler, görünür olunca hemen sorar. */
 export function useOrderStatus(
   url: string,
   initialStatus: OrderStatus,
@@ -14,17 +25,19 @@ export function useOrderStatus(
 ) {
   const [status, setStatus] = useState(initialStatus);
   const [isStale, setIsStale] = useState(false);
-  const isFinished =
-    status === "cancelled" || (status === "served" && isRated);
+  const mode = getMode(status, isRated);
 
   useEffect(() => {
-    if (isFinished) return;
+    if (mode === "finished") return;
+    const interval = mode === "cancelled" ? CANCELLED_POLL_MS : ACTIVE_POLL_MS;
+    const deadline =
+      mode === "cancelled" ? Date.now() + CANCELLED_LIMIT_MS : Infinity;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let isPolling = false;
 
     async function poll() {
-      if (document.hidden || isPolling) return;
+      if (document.hidden || isPolling || Date.now() > deadline) return;
       isPolling = true;
       clearTimeout(timer);
       try {
@@ -32,7 +45,7 @@ export function useOrderStatus(
           cache: "no-store",
           signal: AbortSignal.any([
             controller.signal,
-            AbortSignal.timeout(POLL_MS * 2),
+            AbortSignal.timeout(TIMEOUT_MS),
           ]),
         });
         if (!response.ok) throw new Error(String(response.status));
@@ -51,7 +64,7 @@ export function useOrderStatus(
 
     function schedule() {
       clearTimeout(timer);
-      timer = setTimeout(poll, POLL_MS);
+      timer = setTimeout(poll, interval);
     }
 
     document.addEventListener("visibilitychange", poll);
@@ -61,7 +74,7 @@ export function useOrderStatus(
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", poll);
     };
-  }, [url, isFinished]);
+  }, [url, mode]);
 
-  return { status, setStatus, isStale: isStale && !isFinished };
+  return { status, isStale: isStale && mode === "active" };
 }

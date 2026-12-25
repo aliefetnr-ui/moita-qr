@@ -5,12 +5,12 @@ import type {
   CategoryInput,
   Menu,
   Order,
-  OrderStatus,
   PlaceOrderInput,
   Product,
   ProductInput,
   ProductRatingSummary,
   Rating,
+  StatusChange,
   SubmitRatingInput,
 } from "../types.ts";
 
@@ -39,7 +39,17 @@ export interface Store {
   listActiveOrders(): Promise<Order[]>;
   /** `since` sonrasında served veya cancelled olanlar; yeniden eskiye. */
   listClosedOrders(since: Date): Promise<Order[]>;
-  setOrderStatus(orderId: string, status: OrderStatus): Promise<Order>;
+  /** Durum artık `from` değilse STATUS_CONFLICT; iki barista aynı siparişi iki kez ilerletemez. */
+  setOrderStatus(orderId: string, change: StatusChange): Promise<Order>;
+
+  // Personel girişi
+  /**
+   * Şifre denetlenmeden önce çağrılır; sayma ve yazma tek işlemdir.
+   * Bu IP'nin deneme hakkı dolduysa null.
+   */
+  reserveLoginAttempt(ip: string): Promise<number | null>;
+  /** Şifre doğruysa deneme hatalı sayılmaz. */
+  releaseLoginAttempt(id: number): Promise<void>;
 
   // Yönetim: menü
   createCategory(input: CategoryInput): Promise<Category>;

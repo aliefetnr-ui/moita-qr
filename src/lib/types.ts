@@ -103,6 +103,12 @@ export type SubmitRatingInput = {
   products: ProductScore[];
 };
 
+export type StatusChange = {
+  /** Baristanın ekranda gördüğü durum. */
+  from: OrderStatus;
+  to: OrderStatus;
+};
+
 export type CategoryInput = { name: Localized; sort: number };
 
 export type ProductInput = {

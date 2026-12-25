@@ -53,6 +53,8 @@ Yönetici:
 - Sipariş adresi `/t/{token}/o/{orderId}` (orderId = uuid). Sunucu siparişin o masaya ait olduğunu kontrol eder.
 - Kötüye kullanım sınırları: masa başına en fazla 5 açık sipariş (new + preparing), satır başına en fazla 20 adet, siparişte en fazla 30 satır, not en fazla 300, yorum en fazla 1000 karakter.
 - **Personel girişi**: Supabase Auth yerine iki şifre kullan: `STAFF_PASSCODE` (barista) ve `ADMIN_PASSCODE` (yönetici). Girişte `SESSION_SECRET` ile HMAC imzalı, `httpOnly`, `sameSite=lax`, üretimde `secure` bir çerez (16 saat) ver. Şifre karşılaştırmasında `timingSafeEqual` kullan. IP başına 10 dakikada 8 hatalı deneme sınırı koy ve her hatada kısa bir gecikme ekle. Yönetici şifresi barista ekranını da açar.
+  - Hatalı denemeler `login_attempts` tablosunda tutulur (Vercel'de sunucu belleği kalıcı ve ortak değildir); demo'da bellekte. 24 saatten eski kayıtlar temizlenir.
+  - Kabul edilen risk (v1): sınır IP başına olduğu için kafe Wi-Fi'sindeki biri yanlış şifre deneyerek baristanın yeni girişini 10 dakika kilitleyebilir. Açık oturumlar etkilenmez.
 - Her Server Action kendi içinde yetki kontrolü yapar (sayfa korunuyor diye action'ı korumasız bırakma).
 
 ### Demo modu
@@ -65,8 +67,8 @@ Yönetici:
 
 ### Canlı güncelleme
 
-- Barista paneli **3 saniyede bir** sunucudan aktif siparişleri çeker (polling). Neden: tarayıcı DB'ye bağlanmadığı için Supabase Realtime'ı anon role açmak gerekirdi. 40 masa ve tek barista cihazı için polling hem basit hem yeterli.
-- Müşteri sipariş sayfası **5 saniyede bir** durumu çeker; sekme görünür değilken çekmez. Sipariş iptal olunca ya da servis edilip değerlendirilince durur.
+- Barista paneli **2,5 saniyede bir** sunucudan siparişleri çeker (polling); yeni sipariş ağ gecikmesiyle birlikte en geç 3 saniyede görünsün. Barista sekmesi arka plandayken tarayıcı bunu yavaşlatabilir, tablette önde açık kalmalı. Neden: tarayıcı DB'ye bağlanmadığı için Supabase Realtime'ı anon role açmak gerekirdi. 40 masa ve tek barista cihazı için polling hem basit hem yeterli.
+- Müşteri sipariş sayfası **5 saniyede bir** durumu çeker; sekme görünür değilken çekmez. Sipariş servis edilip değerlendirilince durur. İptalden sonra 30 saniyede bir, en fazla 15 dakika sormaya devam eder; sipariş geri alınırsa 5 saniyelik takibe döner.
 
 ## Veri modeli (Supabase / Postgres)
 
@@ -78,10 +80,12 @@ Yönetici:
 - `orders`: id uuid, order_no (artan, müşteriye "#42" diye gösterilir), table_id, status (`new | preparing | ready | served | cancelled`), note, total_kurus, lang, client_key uuid (çift gönderimi önler; (table_id, client_key) benzersiz), created_at, updated_at (trigger ile)
 - `order_items`: order_id (cascade), product_id (silmede set null), name_snapshot (Türkçe ad, barista Türkçe görür), unit_price_kurus, qty (1–20)
 - `ratings`: order_id (benzersiz, sipariş başına bir değerlendirme), table_id, cafe_score (1–5), comment
+- `login_attempts`: ip, created_at; (ip, created_at) index'i. Diğer tablolar gibi RLS açık, anon/authenticated yetkisiz, service_role'e açık grant
 - `product_ratings`: rating_id, product_id, score (1–5); (rating_id, product_id) benzersiz
 
 RPC fonksiyonları (`security invoker`, `set search_path = ''`, sadece service_role çalıştırabilir):
 - `place_order(p_token, p_items jsonb, p_note, p_lang, p_client_key uuid)`: masayı token'dan bul, aynı masada bu `client_key` ile sipariş varsa yenisini açmadan onu döndür (sınır kontrolünden önce), açık sipariş sınırını kontrol et, siparişi ve satırları tek işlemde oluştur. Fiyat ve ad `products`'tan alınır, sadece `is_available` ürünler. Hiç satır kalmazsa `EMPTY_ORDER` hatası.
+- `reserve_login_attempt(p_ip)`: 24 saatten eski kayıtları siler; son 10 dakikada bu IP'den 8 kayıt varsa null, yoksa yeni kayıt açıp kimliğini döndürür (sayma ve yazma aynı işlemde, IP başına kilitle). Doğru şifrede kayıt silinir.
 - `product_rating_summary()`: ürün başına ortalama puan ve sayı.
 
 Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
@@ -120,7 +124,7 @@ Seed: 40 masa ve aşağıdaki örnek menü (ayrı bir seed SQL dosyası).
 - Yeni sipariş gelince: ses (Web Audio ile iki tonlu kısa bip; tarayıcılar ses için bir dokunuş istediğinden "Sesi aç" düğmesi, tercih localStorage'da), titreşim, sekme başlığında "(2) Yeni sipariş", kartta belirgin çerçeve.
 - "Ekran açık kalsın" düğmesi (Screen Wake Lock API, destekleniyorsa).
 - Bağlantı koparsa üstte "Bağlantı yok" uyarısı.
-- Altta katlanır liste: son 2 saatte servis edilen veya iptal edilenler, "Geri al" ile tekrar "Hazır"a alınabilir.
+- Altta katlanır liste: son 2 saatte servis edilen veya iptal edilenler, "Geri al" ile bir önceki duruma döner: servis edildi → hazır, iptal → yeni. İptalden dönen sipariş yeniden kuyruğa girer ama ses, başlık uyarısı ve çerçeve çıkmaz; yalnızca kartı görünür (`status = new` ve `updated_at <> created_at`).
 
 ### Yönetim (`/admin`)
 - **Menü**: kategori ekle/düzenle/sil (içinde ürün varsa silinmez ve nedeni yazılır); ürün ekle/düzenle/sil; TR/EN/RU ad ve açıklama alanları (TR zorunlu); fiyat TL olarak girilir, kuruşa çevrilir; sıra; tek dokunuşla "şu an yok / var" anahtarı (en sık kullanılacak işlem bu, listede doğrudan görünsün).

@@ -67,6 +67,7 @@ export function createMemoryStore(): Store {
   const ratings: Rating[] = [];
   /** `${tableId}:${clientKey}` → sipariş */
   const ordersByKey = new Map<string, Order>();
+  let loginAttempts: { id: number; ip: string; at: number }[] = [];
 
   function uniqueSlug(name: string): string {
     const base = slugify(name);
@@ -248,14 +249,34 @@ export function createMemoryStore(): Store {
       );
     },
 
-    async setOrderStatus(orderId, status) {
+    async setOrderStatus(orderId, { from, to }) {
       const order = find(orders, orderId);
-      if (!canTransition(order.status, status)) {
-        throw new AppError("INVALID_TRANSITION", `${order.status} > ${status}`);
+      if (!canTransition(from, to)) {
+        throw new AppError("INVALID_TRANSITION", `${from} > ${to}`);
       }
-      order.status = status;
+      if (order.status !== from) throw new AppError("STATUS_CONFLICT");
+      order.status = to;
       order.updatedAt = new Date().toISOString();
       return structuredClone(order);
+    },
+
+    async reserveLoginAttempt(ip) {
+      const now = Date.now();
+      loginAttempts = loginAttempts.filter(
+        (attempt) => attempt.at > now - LIMITS.loginAttemptTtlMs,
+      );
+      const recent = loginAttempts.filter(
+        (attempt) =>
+          attempt.ip === ip && attempt.at > now - LIMITS.failedLoginWindowMs,
+      );
+      if (recent.length >= LIMITS.failedLogins) return null;
+      const id = nextId();
+      loginAttempts.push({ id, ip, at: now });
+      return id;
+    },
+
+    async releaseLoginAttempt(id) {
+      loginAttempts = loginAttempts.filter((attempt) => attempt.id !== id);
     },
 
     async createCategory(rawInput) {
