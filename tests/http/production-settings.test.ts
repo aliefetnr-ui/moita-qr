@@ -92,10 +92,19 @@ test("bütün ayarlar varsa site demo olmadan açılır", async () => {
   assert.equal(home.status, 200);
   const homeText = await home.text();
   assert.doesNotMatch(homeText, /demo-masa|Demo masaları/);
-  // Ana sayfada tek personel bağlantısı vardır; yönetim adresi gösterilmez.
-  assert.equal(homeText.match(/<a [^>]*href="\/barista"/g)?.length, 1);
-  assert.match(homeText, />Personel girişi<\/a>/);
-  assert.doesNotMatch(homeText, /href="\/admin/);
+  // Ana sayfada yalnızca iki giriş bağlantısı vardır, ikisi de şifre sorar.
+  assert.deepEqual(
+    [...homeText.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>([^<]*)<\/a>/g)].map(
+      ([, href, label]) => [href, label],
+    ),
+    [
+      ["/barista", "Barista girişi"],
+      ["/admin", "Yönetici girişi"],
+    ],
+  );
+  const adminLogin = await (await fetch(`${origin}/admin`)).text();
+  assert.match(adminLogin, /Yönetici girişi/);
+  assert.doesNotMatch(adminLogin, /Kategori ekle/);
   const login = await (await fetch(`${origin}/barista`)).text();
   assert.match(login, /Barista girişi/);
   assert.doesNotMatch(login, /Demo şifresi/);

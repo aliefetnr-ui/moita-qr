@@ -113,21 +113,32 @@ test("menü telefonun dilinde açılır ve dil değişir", async ({ open }) => {
   await expect(german.locator("html")).toHaveAttribute("lang", "en");
 });
 
-test("yönetici ana sayfadaki personel girişinden girebilir", async ({
-  open,
-}) => {
-  const page = await open("/");
-  await page.getByRole("link", { name: "Personel girişi" }).click();
-  await expect(page).toHaveURL(/\/barista$/);
-  await login(page, ADMIN_PASSCODE);
-  await expect(page.getByRole("button", { name: "Giriş yap" })).toBeHidden();
+test("ana sayfada barista ve yönetici girişi ayrıdır", async ({ open }) => {
+  const barista = await open("/");
+  await barista.getByRole("link", { name: "Barista girişi" }).click();
+  await expect(barista).toHaveURL(/\/barista$/);
+  await expect(
+    barista.getByRole("heading", { name: "Barista girişi" }),
+  ).toBeVisible();
+  await login(barista, STAFF_PASSCODE);
+  await expect(barista.getByText("Yeni sipariş yok.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Yönetim" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { name: "Yönetim" })).toBeVisible();
-  await page.getByRole("link", { name: "Barista panosu" }).click();
-  await expect(page).toHaveURL(/\/barista$/);
-  await expect(page.getByText("Yeni sipariş yok.")).toBeVisible();
+  const admin = await open("/");
+  await admin.getByRole("link", { name: "Yönetici girişi" }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
+  await expect(
+    admin.getByRole("heading", { name: "Yönetici girişi" }),
+  ).toBeVisible();
+  await login(admin, ADMIN_PASSCODE);
+  await expect(
+    admin.getByRole("heading", { name: "Yönetim", exact: true }),
+  ).toBeVisible();
+
+  // Yönetici iki ekran arasında şifre yazmadan geçer.
+  await admin.getByRole("link", { name: "Barista panosu" }).click();
+  await expect(admin.getByText("Yeni sipariş yok.")).toBeVisible();
+  await admin.getByRole("link", { name: "Yönetim" }).click();
+  await expect(admin).toHaveURL(/\/admin$/);
 });
 
 test("ana sayfada seçilen dil menüde de geçerli olur", async ({ open }) => {

@@ -84,19 +84,31 @@ export default async function HomePage() {
 
         {isDemo ? <DemoTables /> : null}
 
-        {/* Personel ekranları Türkçedir; bağlantı da her dilde Türkçe kalır. */}
-        <div className="mt-auto pt-10 text-center">
-          <Link
-            href="/barista"
-            prefetch={false}
-            lang="tr"
-            className="inline-flex min-h-11 items-center px-3 text-sm text-mist hover:underline"
-          >
-            Personel girişi
-          </Link>
+        {/* Personel ekranları Türkçedir; bağlantılar da her dilde Türkçe kalır. */}
+        <div lang="tr" className="mt-auto flex justify-center gap-4 pt-10">
+          <StaffLink href="/barista">Barista girişi</StaffLink>
+          <StaffLink href="/admin">Yönetici girişi</StaffLink>
         </div>
       </div>
     </main>
+  );
+}
+
+function StaffLink({
+  href,
+  children,
+}: {
+  href: "/barista" | "/admin";
+  children: string;
+}) {
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      className="inline-flex min-h-11 items-center px-3 text-sm text-mist hover:underline"
+    >
+      {children}
+    </Link>
   );
 }
 
