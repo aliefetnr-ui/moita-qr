@@ -10,7 +10,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Kesin adres belli olunca kafenin kendi harita bağlantısıyla değişecek.
 const MAP_URL = "https://maps.app.goo.gl/KAJeVXHwQ9nvR4Sw5";
 
 export default async function HomePage() {
@@ -46,13 +45,13 @@ export default async function HomePage() {
             <div className="mt-5 flex flex-wrap gap-2.5">
               <a
                 href={MAP_URL}
-                className="tone-4 inline-flex min-h-12 items-center rounded-full bg-(--tint) px-6 font-semibold text-(--tone) hover:bg-white"
+                className="inline-flex min-h-12 items-center rounded-full bg-mist px-6 font-semibold text-harbor hover:bg-white"
               >
                 Yol tarifi al
               </a>
               <a
                 href="https://www.instagram.com/moita.coffee/"
-                className="tone-2 inline-flex min-h-12 items-center rounded-full bg-(--tint) px-6 font-semibold text-(--tone) hover:bg-white"
+                className="inline-flex min-h-12 items-center rounded-full border border-mist px-6 font-semibold hover:bg-white/15"
               >
                 Instagram
               </a>
@@ -61,28 +60,8 @@ export default async function HomePage() {
         </div>
 
         {isDemo ? <DemoTables /> : null}
-
-        <nav
-          aria-label="Personel"
-          className="mt-8 flex flex-wrap gap-x-6 text-[0.9375rem]"
-        >
-          <StaffLink href="/barista">Barista girişi</StaffLink>
-          <StaffLink href="/admin">Yönetici girişi</StaffLink>
-        </nav>
       </div>
     </main>
-  );
-}
-
-function StaffLink({ href, children }: { href: string; children: string }) {
-  return (
-    <Link
-      href={href}
-      prefetch={false}
-      className="inline-flex min-h-11 items-center text-mist underline underline-offset-4"
-    >
-      {children}
-    </Link>
   );
 }
 

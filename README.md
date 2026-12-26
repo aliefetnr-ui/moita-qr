@@ -14,7 +14,7 @@ Aşağıda **site adresin** diye geçen yer, menünün açıldığı adrestir. �
 
 ### Barista: güne başlarken
 
-1. Tablette ya da telefonda **site adresin/barista** sayfasını aç.
+1. Tablette ya da telefonda **site adresin/barista** sayfasını aç. Ana sayfada bu sayfaya bağlantı yoktur. İlk açışta **tablete yer imi olarak kaydet**, sonra hep oradan aç.
 2. Barista şifresini yaz, **Giriş yap**'a dokun. Giriş 16 saat geçerlidir, sonra yeniden sorulur.
 3. **Sesi aç** düğmesine dokun. Kısa bir bip duyarsın ve düğmede **Ses açık** yazar.
 4. **Ekran açık kalsın** düğmesine dokun. Düğme yeşile döner ve ekran kendiliğinden kapanmaz.
@@ -57,7 +57,7 @@ Müşteri ürünü menüde üstü çizili görür ve sipariş edemez. Yönetici 
 
 ### Yönetici: menü ve fiyatlar
 
-**site adresin/admin** sayfasını aç, yönetici şifresiyle gir. **Menü** sekmesindesin.
+**site adresin/admin** sayfasını aç, yönetici şifresiyle gir. **Menü** sekmesindesin. Ana sayfada bu sayfaya da bağlantı yoktur, kendi cihazına yer imi olarak kaydet.
 
 - **Fiyat değiştirmek için** ürünün altındaki **Düzenle**'ye dokun, fiyatı `185` ya da `185,50` gibi yaz, **Kaydet**'e dokun. Önceden verilmiş siparişlerin tutarı değişmez.
 - **Fotoğraf eklemek için** **Düzenle**'ye dokun, **Fotoğraf seç** ile telefonundan ya da bilgisayarından bir fotoğraf seç, **Kaydet**'e dokun. Fotoğraf ortasından kare kesilir ve kendiliğinden küçültülür. Fotoğrafı olmayan ürün küçük bir çizimle görünür.

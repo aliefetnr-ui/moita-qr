@@ -90,7 +90,10 @@ test("Vercel'de test izni bile demo modunu açmaz", async () => {
 test("bütün ayarlar varsa site demo olmadan açılır", async () => {
   const home = await fetch(origin);
   assert.equal(home.status, 200);
-  assert.doesNotMatch(await home.text(), /demo-masa|Demo masaları/);
+  const homeText = await home.text();
+  assert.doesNotMatch(homeText, /demo-masa|Demo masaları/);
+  // Personel adresleri müşteriye açık sayfada gösterilmez.
+  assert.doesNotMatch(homeText, /href="\/(barista|admin)/);
   const login = await (await fetch(`${origin}/barista`)).text();
   assert.match(login, /Barista girişi/);
   assert.doesNotMatch(login, /Demo şifresi/);
