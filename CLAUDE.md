@@ -112,7 +112,7 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 | `/barista` | Barista | Şifre girişi → canlı sipariş panosu |
 | `/admin` | Yönetici | Sekmeler: Menü, Masalar, Değerlendirmeler |
 | `/admin/qr` | Yönetici | 40 masanın QR kartları, A4'e yazdırmaya hazır |
-| `/` | Herkes | Liman yeşili zemin, büyük wordmark, mekân fotoğrafı, kısa karşılama, adres, "Yol tarifi al" ve Instagram, en altta personel bağlantıları (demo'da masa linkleri) |
+| `/` | Herkes | Liman yeşili zemin, büyük wordmark, mekân fotoğrafı, kısa karşılama, adres, "Yol tarifi al" (kafenin Google Haritalar kaydını açar: `https://maps.app.goo.gl/KAJeVXHwQ9nvR4Sw5`) ve Instagram, en altta personel bağlantıları (demo'da masa linkleri) |
 
 ### Müşteri menüsü (`/t/[token]`) — önce mobil (375px)
 - Üstte biletin yeşil üst yarısı (`TicketStub`): beyaz wordmark, sağda dil seçici (TR EN RU), büyük serif "Masa 12", altında yarım daire delikler ve kesik çizgi. Sipariş gönderilince aynı parça, aynı yerde biletin tamamına dönüşür.
@@ -248,6 +248,6 @@ Online ödeme, fiş yazıcı, garson çağırma, ürün seçenekleri/ekstralar (
 - Gerçek menü ve fiyatlar (yönetim panelinden girilecek)
 - Kesin masa sayısı (şimdilik 40)
 - Alan adı (QR'lar basılmadan önce `SITE_URL` kesinleşmeli; sonradan değişirse QR'lar yeniden basılır)
-- Ürün ve mekân fotoğrafları (şimdilik örnek), haritadaki kesin konum (şimdilik "Yol tarifi al" mahalleyi açar)
+- Ürün ve mekân fotoğrafları (şimdilik örnek)
 - Logo dosyası (SVG ya da yüksek çözünürlüklü PNG), gelirse wordmark yerine kullanılır
 - Supabase projesi ve Vercel hesabı

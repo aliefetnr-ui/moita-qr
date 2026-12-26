@@ -11,7 +11,7 @@ export const viewport: Viewport = {
 };
 
 // Kesin adres belli olunca kafenin kendi harita bağlantısıyla değişecek.
-const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Liman Mahallesi, Konyaaltı, Antalya")}`;
+const MAP_URL = "https://maps.app.goo.gl/KAJeVXHwQ9nvR4Sw5";
 
 export default async function HomePage() {
   // Demo modu derleme anında değil, istek anındaki ortam değişkenlerine göre seçilsin.

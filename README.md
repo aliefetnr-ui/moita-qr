@@ -215,6 +215,7 @@ Sırayla yap ve işaretle:
   - [ ] Sipariş gidiyor ve panoya düşüyor
   - [ ] Barista cihazında yeni siparişin sesi duyuluyor
   - [ ] **Ekran açık kalsın** açıkken ekran kapanmıyor
+- [ ] **Yedek internet.** Kafenin Wi-Fi'si kesilirse barista tabletinin neye bağlanacağını belirle: tabletin kendi mobil verisi ya da bir telefonun hotspot'u. Tableti hotspot'a önceden bir kez bağla ki şifresi kayıtlı kalsın. Wi-Fi'yi kapatıp dene: **Bağlantı yok** uyarısı kaybolmalı ve yeni sipariş panoya düşmeli.
 - [ ] **Tek sayfa QR baskısı.** Önce yalnızca bir QR sayfası bas. Yazdırma ayarında ölçek **%100** olsun, "sayfaya sığdır" kapalı olsun. Kartları telefonla okut, doğru masa açılmalı. Sonra hepsini bas.
 - [ ] **Test siparişlerini sil ve numarayı sıfırla.** Bütün denemeler bittikten sonra, açılıştan hemen önce yap.
 
