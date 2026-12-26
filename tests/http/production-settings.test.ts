@@ -92,8 +92,10 @@ test("bütün ayarlar varsa site demo olmadan açılır", async () => {
   assert.equal(home.status, 200);
   const homeText = await home.text();
   assert.doesNotMatch(homeText, /demo-masa|Demo masaları/);
-  // Personel adresleri müşteriye açık sayfada gösterilmez.
-  assert.doesNotMatch(homeText, /href="\/(barista|admin)/);
+  // Ana sayfada tek personel bağlantısı vardır; yönetim adresi gösterilmez.
+  assert.equal(homeText.match(/<a [^>]*href="\/barista"/g)?.length, 1);
+  assert.match(homeText, />Personel girişi<\/a>/);
+  assert.doesNotMatch(homeText, /href="\/admin/);
   const login = await (await fetch(`${origin}/barista`)).text();
   assert.match(login, /Barista girişi/);
   assert.doesNotMatch(login, /Demo şifresi/);

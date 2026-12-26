@@ -113,6 +113,19 @@ test("menü telefonun dilinde açılır ve dil değişir", async ({ open }) => {
   await expect(german.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("yönetici ana sayfadaki personel girişinden girebilir", async ({
+  open,
+}) => {
+  const page = await open("/");
+  await page.getByRole("link", { name: "Personel girişi" }).click();
+  await expect(page).toHaveURL(/\/barista$/);
+  await login(page, ADMIN_PASSCODE);
+  await expect(page.getByRole("button", { name: "Giriş yap" })).toBeHidden();
+
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Yönetim" })).toBeVisible();
+});
+
 test("ana sayfada seçilen dil menüde de geçerli olur", async ({ open }) => {
   const page = await open("/");
   await expect(page.getByRole("link", { name: "Yol tarifi al" })).toBeVisible();

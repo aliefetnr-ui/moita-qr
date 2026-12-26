@@ -47,8 +47,8 @@ export default async function HomePage() {
   const text = TEXT[lang];
 
   return (
-    <main className="min-h-dvh bg-harbor text-white [&_:focus-visible]:outline-white">
-      <div className="mx-auto max-w-lg px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+    <main className="flex min-h-dvh flex-col bg-harbor text-white [&_:focus-visible]:outline-white">
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="flex justify-end">
           <LangSwitch lang={lang} label={getDictionary(lang).language} />
         </div>
@@ -83,6 +83,18 @@ export default async function HomePage() {
         </div>
 
         {isDemo ? <DemoTables /> : null}
+
+        {/* Personel ekranları Türkçedir; bağlantı da her dilde Türkçe kalır. */}
+        <div className="mt-auto pt-10 text-center">
+          <Link
+            href="/barista"
+            prefetch={false}
+            lang="tr"
+            className="inline-flex min-h-11 items-center px-3 text-sm text-mist hover:underline"
+          >
+            Personel girişi
+          </Link>
+        </div>
       </div>
     </main>
   );
