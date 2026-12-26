@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { logout } from "@/app/staff-actions";
 import { Wordmark } from "@/components/wordmark";
@@ -51,9 +52,11 @@ function useServerNow(serverNow: number): number {
 export function Board({
   initial,
   products,
+  isAdmin,
 }: {
   initial: BoardData;
   products: AvailabilityProduct[];
+  isAdmin: boolean;
 }) {
   const { board, pending, isOffline, error, change } = useBoard(initial);
   const { sound, toggleSound } = useNewOrderAlert(board);
@@ -79,14 +82,25 @@ export function Board({
               Ekran açık kalsın
             </ToggleButton>
           ) : null}
-          <form action={logout}>
-            <button
-              type="submit"
-              className="min-h-11 rounded-full px-4 text-muted hover:text-ink"
-            >
-              Çıkış
-            </button>
-          </form>
+          <div className="flex">
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center px-3 text-harbor underline underline-offset-4 hover:text-ink"
+              >
+                Yönetim
+              </Link>
+            ) : null}
+            <form action={logout}>
+              <button
+                type="submit"
+                className="min-h-11 rounded-full px-4 text-muted hover:text-ink"
+              >
+                Çıkış
+              </button>
+            </form>
+          </div>
         </div>
       </header>
 

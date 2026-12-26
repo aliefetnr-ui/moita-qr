@@ -189,3 +189,20 @@ test("barista yönetim paneline giremez", async ({ open }) => {
   await expect(page.getByText("Barista olarak giriş yaptın.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Kategori ekle" })).toHaveCount(0);
 });
+
+test("barista panosunda yönetim bağlantısı yok, adresi elle açınca giremez", async ({
+  open,
+}) => {
+  const page = await open("/barista");
+  await login(page, STAFF_PASSCODE);
+  await expect(page.getByText("Yeni sipariş yok.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Yönetim" })).toHaveCount(0);
+  await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+
+  for (const path of ["/admin", "/admin?sekme=degerlendirmeler", "/admin/qr"]) {
+    await page.goto(path);
+    await expect(page.getByText("Barista olarak giriş yaptın.")).toBeVisible();
+    await expect(page.getByLabel("Şifre")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Yönetim" })).toHaveCount(0);
+  }
+});

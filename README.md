@@ -57,7 +57,7 @@ Müşteri ürünü menüde üstü çizili görür ve sipariş edemez. Yönetici 
 
 ### Yönetici: menü ve fiyatlar
 
-**site adresin/admin** sayfasını aç, yönetici şifresiyle gir. **Menü** sekmesindesin. Bu sayfayı kendi cihazına yer imi olarak kaydet. Ana sayfadaki **Personel girişi** bağlantısından da yönetici şifresiyle girebilirsin; oradan barista panosu açılır, yönetim için adresin sonunu **/admin** yap.
+**site adresin/admin** sayfasını aç, yönetici şifresiyle gir. **Menü** sekmesindesin. Bu sayfayı kendi cihazına yer imi olarak kaydet. Ana sayfadaki **Personel girişi** bağlantısından da yönetici şifresiyle girebilirsin; oradan barista panosu açılır, üstteki **Yönetim** bağlantısına dokun. Bu bağlantı barista şifresiyle girenlere görünmez.
 
 - **Fiyat değiştirmek için** ürünün altındaki **Düzenle**'ye dokun, fiyatı `185` ya da `185,50` gibi yaz, **Kaydet**'e dokun. Önceden verilmiş siparişlerin tutarı değişmez.
 - **Fotoğraf eklemek için** **Düzenle**'ye dokun, **Fotoğraf seç** ile telefonundan ya da bilgisayarından bir fotoğraf seç, **Kaydet**'e dokun. Fotoğraf ortasından kare kesilir ve kendiliğinden küçültülür. Fotoğrafı olmayan ürün küçük bir çizimle görünür.

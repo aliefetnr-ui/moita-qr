@@ -122,8 +122,12 @@ test("yönetici ana sayfadaki personel girişinden girebilir", async ({
   await login(page, ADMIN_PASSCODE);
   await expect(page.getByRole("button", { name: "Giriş yap" })).toBeHidden();
 
-  await page.goto("/admin");
+  await page.getByRole("link", { name: "Yönetim" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Yönetim" })).toBeVisible();
+  await page.getByRole("link", { name: "Barista panosu" }).click();
+  await expect(page).toHaveURL(/\/barista$/);
+  await expect(page.getByText("Yeni sipariş yok.")).toBeVisible();
 });
 
 test("ana sayfada seçilen dil menüde de geçerli olur", async ({ open }) => {

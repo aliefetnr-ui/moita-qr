@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Board } from "@/components/barista/board";
 import { LoginForm } from "@/components/login-form";
-import { hasRole } from "@/lib/auth/current";
+import { getRole } from "@/lib/auth/current";
 import { getDemoPasscode, isAuthConfigured } from "@/lib/auth/session";
 import { getBoard } from "@/lib/board";
 import { getStore } from "@/lib/store";
@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function BaristaPage() {
-  if (!(await hasRole("staff"))) {
+  const role = await getRole();
+  if (!role) {
     return (
       <LoginForm
         title="Barista girişi"
@@ -28,5 +29,7 @@ export default async function BaristaPage() {
       .filter((product) => product.categoryId === category.id)
       .map(({ id, name, isAvailable }) => ({ id, name: name.tr, isAvailable })),
   );
-  return <Board initial={board} products={products} />;
+  return (
+    <Board initial={board} products={products} isAdmin={role === "admin"} />
+  );
 }
