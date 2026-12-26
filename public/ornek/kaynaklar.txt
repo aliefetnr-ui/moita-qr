@@ -12,4 +12,4 @@ iced-latte.jpg: CC0, stocksnap, https://stocksnap.io/photo/iced-coffee-7LIWOMRNB
 iced-americano.jpg: CC0, stocksnap, https://stocksnap.io/photo/drinks-beverage-NHUX06WSB3
 limonata.jpg: CC0, stocksnap, https://stocksnap.io/photo/summer-cocktail-HGO20PXZVV
 matcha-latte.jpg: CC0, rawpixel, https://www.rawpixel.com/image/5927810/photo-image-public-domain-chocolate-free
-mekan.jpg: CC0, rawpixel, https://www.rawpixel.com/image/3301932/free-photo-image-interior-cafe
+tests/support/yatay-foto.jpg (yalnızca testte, sitede görünmez): CC0, rawpixel, https://www.rawpixel.com/image/3301932/free-photo-image-interior-cafe

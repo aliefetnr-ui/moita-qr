@@ -56,6 +56,12 @@ for (const [device, viewport] of [
   test(`ekranlar ${device} boyutunda sağlam`, async ({ open, store }, info) => {
     const check = async (page: Page, name: string) => {
       await page.evaluate(() => document.fonts.ready);
+      // Dokununca küçülen düğme, animasyonu bitmeden olduğundan küçük ölçülür.
+      await page.evaluate(async () => {
+        await Promise.allSettled(
+          document.getAnimations().map((animation) => animation.finished),
+        );
+      });
       await page.screenshot({
         path: info.outputPath(`${name}.png`),
         fullPage: true,

@@ -1,9 +1,13 @@
 import type { Viewport } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { LangSwitch } from "@/components/lang-switch";
 import { Wordmark } from "@/components/wordmark";
 import { getDataMode } from "@/lib/env";
+import { getDictionary } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 import { getStore } from "@/lib/store";
+import type { Lang } from "@/lib/types";
 
 export const viewport: Viewport = {
   themeColor: "#006b5e",
@@ -12,49 +16,68 @@ export const viewport: Viewport = {
 
 const MAP_URL = "https://maps.app.goo.gl/KAJeVXHwQ9nvR4Sw5";
 
+const TEXT: Record<
+  Lang,
+  { welcome: string; address: string; directions: string }
+> = {
+  tr: {
+    welcome: "Masandaki QR kodu okut, menüyü gör, siparişini masandan ver.",
+    address: "Liman Mahallesi, Konyaaltı, Antalya",
+    directions: "Yol tarifi al",
+  },
+  en: {
+    welcome:
+      "Scan the QR code on your table to see the menu and order from your seat.",
+    address: "Liman Mahallesi, Konyaaltı, Antalya",
+    directions: "Get directions",
+  },
+  ru: {
+    welcome:
+      "Отсканируйте QR-код на своём столе: откроется меню, и заказ можно сделать прямо с телефона.",
+    address: "Район Лиман, Коньяалты, Анталья",
+    directions: "Как добраться",
+  },
+};
+
 export default async function HomePage() {
   // Demo modu derleme anında değil, istek anındaki ortam değişkenlerine göre seçilsin.
   await connection();
   const isDemo = getDataMode() === "demo";
+  const lang = await getLang();
+  const text = TEXT[lang];
 
   return (
-    <main
-      lang="tr"
-      className="min-h-dvh bg-harbor text-white [&_:focus-visible]:outline-white"
-    >
-      <div className="mx-auto max-w-5xl px-5 pt-[calc(2.25rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
-        <div className="md:grid md:min-h-[70dvh] md:grid-cols-2 md:items-center md:gap-12">
-          <h1 className="md:self-end">
-            <Wordmark className="text-8xl lg:text-9xl" />
-          </h1>
-          <img
-            src="/ornek/mekan.jpg"
-            alt=""
-            width={1024}
-            height={683}
-            fetchPriority="high"
-            className="mt-6 h-[42dvh] max-h-96 min-h-56 w-full rounded-panel object-cover md:row-span-2 md:mt-0 md:h-full md:max-h-[34rem]"
-          />
-          <div className="mt-6 md:mt-0 md:self-start">
-            <p className="max-w-md text-lg leading-relaxed">
-              Masandaki QR kodu okut, menüyü gör, siparişini masandan ver.
-            </p>
-            <p className="mt-1.5 text-mist">
-              Liman Mahallesi, Konyaaltı, Antalya
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <a
-                href={MAP_URL}
-                className="inline-flex min-h-12 items-center rounded-full bg-mist px-6 font-semibold text-harbor hover:bg-white"
-              >
-                Yol tarifi al
-              </a>
-              <a
-                href="https://www.instagram.com/moita.coffee/"
-                className="inline-flex min-h-12 items-center rounded-full border border-mist px-6 font-semibold hover:bg-white/15"
-              >
-                Instagram
-              </a>
+    <main className="min-h-dvh bg-harbor text-white [&_:focus-visible]:outline-white">
+      <div className="mx-auto max-w-lg px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        <div className="flex justify-end">
+          <LangSwitch lang={lang} label={getDictionary(lang).language} />
+        </div>
+
+        <div className="mt-[5dvh] text-ink [&_:focus-visible]:outline-harbor">
+          <div className="ticket-top rounded-t-panel bg-paper px-7 pt-10 pb-11">
+            <Cup />
+            <h1 className="mt-4">
+              <Wordmark className="text-8xl sm:text-9xl" />
+            </h1>
+          </div>
+          <div className="ticket-bottom rounded-b-panel bg-paper px-7 pb-8">
+            <div className="border-t-2 border-dashed border-muted pt-7">
+              <p className="text-lg leading-relaxed">{text.welcome}</p>
+              <p className="mt-1.5 text-muted">{text.address}</p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <a
+                  href={MAP_URL}
+                  className="inline-flex min-h-12 items-center rounded-full bg-harbor px-6 font-semibold text-white hover:bg-ink"
+                >
+                  {text.directions}
+                </a>
+                <a
+                  href="https://www.instagram.com/moita.coffee/"
+                  className="inline-flex min-h-12 items-center rounded-full border border-harbor px-6 font-semibold text-harbor hover:bg-mist"
+                >
+                  Instagram
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -65,11 +88,26 @@ export default async function HomePage() {
   );
 }
 
+/** Logo dosyası gelene kadar, logodaki fincanın yerine. */
+function Cup() {
+  return (
+    <svg
+      viewBox="4 0 52 58"
+      aria-hidden="true"
+      className="w-18 fill-none stroke-harbor stroke-[1.8]"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 22h30v12a13 13 0 0 1-13 13h-4a13 13 0 0 1-13-13zM42 26h5a6 6 0 0 1 0 12h-5.6M8 53h40M20 14c-4-4 4-6 0-10M29 14c-4-4 4-6 0-10" />
+    </svg>
+  );
+}
+
 async function DemoTables() {
   const tables = await getStore().listTables();
 
   return (
-    <section aria-labelledby="demo-tables" className="mt-12">
+    <section lang="tr" aria-labelledby="demo-tables" className="mt-12">
       <h2
         id="demo-tables"
         className="font-serif text-3xl font-medium italic"

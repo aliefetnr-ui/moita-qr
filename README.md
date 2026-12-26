@@ -208,7 +208,7 @@ Sırayla yap ve işaretle:
 
 - [ ] **Şifreler.** Güçlü ve birbirinden farklı barista ve yönetici şifreleri ile uzun bir `SESSION_SECRET` belirle. Deneme sırasında paylaşılan şifreleri kullanma.
 - [ ] **Vercel planı.** Ön gösterim ücretsiz planda yapıldıysa gerçek sipariş almadan önce Pro plana geç.
-- [ ] **Menü.** Örnek ürünlerin yerine gerçek menüyü ve fiyatları gir. **Örnek fotoğrafları kafenin kendi fotoğraflarıyla değiştir**, ana sayfadaki mekân fotoğrafı dahil (`public/ornek/mekan.jpg`). Üç dilde de bir kez baştan sona oku. Masa sayısını kontrol et.
+- [ ] **Menü.** Örnek ürünlerin yerine gerçek menüyü ve fiyatları gir. **Örnek fotoğrafları kafenin kendi fotoğraflarıyla değiştir**. Üç dilde de bir kez baştan sona oku. Masa sayısını kontrol et.
 - [ ] **Site adresi.** Alan adını kesinleştir, `SITE_URL` değerini gir ve yeniden yayınla. QR sayfasındaki kırmızı "Bu QR'ları henüz basma" uyarısı kaybolmalı. Adres sonradan değişirse bütün QR'lar yeniden basılır.
 - [ ] **Telefon denemesi.** Yayındaki sitede hem iPhone hem Android ile dene:
   - [ ] Menü açılıyor, diller değişiyor

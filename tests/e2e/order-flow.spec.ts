@@ -112,3 +112,19 @@ test("menü telefonun dilinde açılır ve dil değişir", async ({ open }) => {
   const german = await open("/t/demo-masa-7", { locale: "de-DE" });
   await expect(german.locator("html")).toHaveAttribute("lang", "en");
 });
+
+test("ana sayfada seçilen dil menüde de geçerli olur", async ({ open }) => {
+  const page = await open("/");
+  await expect(page.getByRole("link", { name: "Yol tarifi al" })).toBeVisible();
+  await page.getByRole("button", { name: "EN, English" }).click();
+  await expect(page.getByRole("link", { name: "Get directions" })).toBeVisible();
+  await page.getByRole("button", { name: "RU, Русский" }).click();
+  await expect(page.getByRole("link", { name: "Как добраться" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+
+  await page.goto("/t/demo-masa-7");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(
+    page.getByRole("button", { name: "Добавить в корзину: Капучино" }),
+  ).toBeVisible();
+});

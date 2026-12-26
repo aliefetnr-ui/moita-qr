@@ -83,7 +83,7 @@ test("ürün fotoğrafı eklenir, menüde görünür, kaldırılır", async ({ o
     buffer: Buffer.from("fotoğraf değil"),
   });
   await expect(dialog.getByText("Bu dosya açılamadı.")).toBeVisible();
-  await input.setInputFiles("public/ornek/mekan.jpg");
+  await input.setInputFiles("tests/support/yatay-foto.jpg");
   await expect(dialog.getByRole("img", { name: "Yeni fotoğraf" })).toBeVisible();
   await dialog.getByRole("button", { name: "Kaydet" }).click();
   await expect(dialog).toHaveCount(0);

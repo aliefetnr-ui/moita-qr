@@ -112,7 +112,7 @@ Kontrol: `supabase/kontrol.sql` hiçbir şeyi değiştirmeden RLS'i, yetkileri v
 | `/barista` | Barista | Şifre girişi → canlı sipariş panosu |
 | `/admin` | Yönetici | Sekmeler: Menü, Masalar, Değerlendirmeler |
 | `/admin/qr` | Yönetici | 40 masanın QR kartları, A4'e yazdırmaya hazır |
-| `/` | Herkes | Liman yeşili zemin, büyük wordmark, mekân fotoğrafı, kısa karşılama, adres, "Yol tarifi al" (kafenin Google Haritalar kaydını açar: `https://maps.app.goo.gl/KAJeVXHwQ9nvR4Sw5`) ve Instagram; düğmeler soluk yeşil ve beyaz, kategori renkleri burada kullanılmaz. Personel girişine bağlantı verilmez, `/barista` ve `/admin` cihazda yer imi olarak saklanır (demo'da masa linkleri) |
+| `/` | Herkes | Liman yeşili zeminde açık renk bilet: üstte fincan çizimi ve büyük wordmark, yırtma çizgisinin altında kısa karşılama, adres, "Yol tarifi al" (kafenin Google Haritalar kaydını açar: `https://maps.app.goo.gl/KAJeVXHwQ9nvR4Sw5`) ve Instagram. Sağ üstte TR EN RU dil seçici; menüyle aynı `moita_lang` çerezini kullanır. Düğmeler liman yeşili, kategori renkleri burada kullanılmaz. Stok mekân fotoğrafı konmaz. Personel girişine bağlantı verilmez, `/barista` ve `/admin` cihazda yer imi olarak saklanır (demo'da masa linkleri) |
 
 ### Müşteri menüsü (`/t/[token]`) — önce mobil (375px)
 - Üstte biletin yeşil üst yarısı (`TicketStub`): beyaz wordmark, sağda dil seçici (TR EN RU), büyük serif "Masa 12", altında yarım daire delikler ve kesik çizgi. Sipariş gönderilince aynı parça, aynı yerde biletin tamamına dönüşür.
